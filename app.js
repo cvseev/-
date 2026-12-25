@@ -1,4 +1,6 @@
 "use strict";
+// DBには A / B で保存し、画面ではこの名前で表示する
+const LABEL = { A: "協力", B: "裏切り" };
 const $ = (id) => document.getElementById(id);
 let session = null, timer = null, lastLog = "", lastPhase = "", byCoins = false, lastState = null;
 try { session = JSON.parse(sessionStorage.getItem("uragiri")); } catch {}
@@ -89,26 +91,26 @@ function render(s) {
   const picked = s.phase === "talk" ? s.me.declared : s.me.vote;
   $("choiceLabel").textContent = s.phase === "talk"
     ? "どちらに入れるか宣言しよう（ウソでもOK）"
-    : `本当の票を入れよう（あなたの宣言：${s.me.declared || "なし"}）`;
+    : `本当の票を入れよう（あなたの宣言：${LABEL[s.me.declared] || "なし"}）`;
   for (const [id, v] of [["a", "A"], ["b", "B"]]) $(id).classList.toggle("on", picked === v);
   $("again").hidden = !(s.phase === "finished" && s.me.is_host);
 
   $("result").replaceChildren();
   if (s.result) {
     const r = s.result;
-    const win = r.a === r.b ? "同数！" : `${r.a > r.b ? "A" : "B"} が多数派！`;
-    $("result").append(el("h2", win), el("p", `A ${r.a}票 ／ B ${r.b}票 ／ 裏切り ${r.betrayers}人`));
+    const win = r.a === r.b ? "同数！" : `「${r.a > r.b ? LABEL.A : LABEL.B}」が多数派！`;
+    $("result").append(el("h2", win), el("p", `協力 ${r.a}票 ／ 裏切り ${r.b}票 ／ 寝返り ${r.betrayers}人`));
     const ul = el("ul", "");
     for (const row of r.rows) {
       const betray = row.vote && row.declared && row.vote !== row.declared;
-      ul.append(el("li", `${row.name}：宣言${row.declared || "−"} → 投票${row.vote || "−"}${betray ? " 🗡裏切り" : ""}　${row.delta > 0 ? "+" : ""}${row.delta}`, betray ? "betray" : ""));
+      ul.append(el("li", `${row.name}：宣言 ${LABEL[row.declared] || "−"} → 投票 ${LABEL[row.vote] || "−"}${betray ? " 🗡寝返り" : ""}　${row.delta > 0 ? "+" : ""}${row.delta}`, betray ? "betray" : ""));
     }
     $("result").append(ul);
   }
 
   const count = (v) => s.players.filter((p) => p.declared === v).length;
   $("rankLabel").textContent = `順位表（${s.players.length}人）`
-    + (s.phase === "talk" ? `　宣言 A ${count("A")}・B ${count("B")}` : "");
+    + (s.phase === "talk" ? `　宣言 協力${count("A")}・裏切り${count("B")}` : "");
   if (s.phase === "finished" && lastPhase !== "finished") $("rank").open = true;
   lastPhase = s.phase;
 
@@ -119,7 +121,7 @@ function render(s) {
   $("players").replaceChildren(...list.map((p) => {
     const li = el("li", "", p.online ? "" : "off");
     let tag = "";
-    if (s.phase === "talk") tag = p.declared ? `宣言 ${p.declared}` : "考え中";
+    if (s.phase === "talk") tag = p.declared ? `宣言 ${LABEL[p.declared]}` : "考え中";
     if (s.phase === "vote") tag = p.voted ? "投票済" : "投票中";
     const mark = `${p.is_host ? "👑" : ""}${p.name === s.me.name ? "（あなた）" : ""}`;
     const coins = s.phase === "finished"

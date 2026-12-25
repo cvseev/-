@@ -19,10 +19,10 @@
   <details><summary>ルール</summary>
     <ul>
       <li>2〜20人・全10ラウンド・最初は500コイン</li>
-      <li>相談（60秒）でAかBを<b>宣言</b>し、秘密投票（30秒）で本当の票を入れる</li>
+      <li>相談（60秒）で「協力」か「裏切り」を<b>宣言</b>し、秘密投票（30秒）で本当の票を入れる</li>
       <li>多数派 +100／少数派 −50／同数 0</li>
       <li>宣言どおりに投票 +50</li>
-      <li>裏切り（宣言と違う票）：裏切り者が投票者の半数以下なら +150、半数を超えたら −100</li>
+      <li>寝返り（宣言と違う票）：寝返った人が投票者の半数以下なら +150、半数を超えたら −100</li>
       <li>未投票 −50</li>
       <li>最後に順位ボーナス：1位+300、2位+200、3位+100、4位以下+50（上限5,000）</li>
     </ul>
@@ -37,7 +37,7 @@
   </div>
   <div id="choice">
     <p id="choiceLabel"></p>
-    <div class="ab"><button id="a">A</button><button id="b">B</button></div>
+    <div class="ab"><button id="a">協力</button><button id="b">裏切り</button></div>
     <button id="skip" class="sub">相談を終えて投票へ</button>
   </div>
   <div id="result"></div>
