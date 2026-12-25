@@ -81,9 +81,10 @@ begin
       from d where pl.id = d.id
     )
     select jsonb_build_object('a', a, 'b', b, 'betrayers', t, 'rows', jsonb_agg(
-      jsonb_build_object('name', name, 'declared', declared, 'vote', vote, 'delta', delta) order by name))
+      jsonb_build_object('name', name, 'declared', declared, 'vote', vote, 'delta', delta, 'before', coins) order by random()),
+      'duration', ceil(8 + 1.2 * count(*))::int)
       into res from d;
-    update rooms set phase = 'result', deadline = now() + interval '12 seconds', last_result = res where code = p_code;
+    update rooms set phase = 'result', deadline = now() + make_interval(secs => (res->>'duration')::int), last_result = res where code = p_code;
   elsif r.phase = 'result' and now() >= r.deadline then
     if r.round < 10 then
       update players set declared = null, vote = null where room_code = p_code;

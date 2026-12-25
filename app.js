@@ -71,6 +71,88 @@ function el(tag, text, cls) {
   return node;
 }
 
+function renderPlayers(s) {
+  const count = (v) => s.players.filter((p) => p.declared === v).length;
+  $("rankLabel").textContent = `順位表（${s.players.length}人）`
+    + (s.phase === "talk" ? `　宣言 協力${count("A")}・裏切り${count("B")}` : "");
+  if (s.phase === "finished" && lastPhase !== "finished") $("rank").open = true;
+  lastPhase = s.phase;
+
+  // 最終結果は常に順位順（サーバーの並び）
+  $("sort").hidden = s.phase === "finished";
+  $("sort").textContent = byCoins ? "並び：コインの多い順（押すと参加順）" : "並び：参加順（押すとコインの多い順）";
+  // 開票が終わるまで、コインは増減前で表示する
+  const hidden = s.phase === "result" && reveal && reveal.shown < reveal.rows.length ? reveal.rows : [];
+  const before = new Map(hidden.map((x) => [x.name, x.before ?? undefined]));
+  const players = s.players.map((p) => ({ ...p, coins: before.get(p.name) ?? p.coins }));
+  const list = byCoins && s.phase !== "finished" ? players.sort((x, y) => y.coins - x.coins) : players;
+  $("players").replaceChildren(...list.map((p) => {
+    const li = el("li", "", p.online ? "" : "off");
+    let tag = "";
+    if (s.phase === "talk") tag = p.declared ? `宣言 ${LABEL[p.declared]}` : "考え中";
+    if (s.phase === "vote") tag = p.voted ? "投票済" : "投票中";
+    const mark = `${p.is_host ? "👑" : ""}${p.name === s.me.name ? "（あなた）" : ""}`;
+    const coins = s.phase === "finished"
+      ? `${p.rank}位 ${p.final}コイン（ボーナス+${p.bonus}）` : `${p.coins}コイン`;
+    li.append(el("span", `${p.name}${mark}`), el("span", tag, "tag"), el("b", coins));
+    return li;
+  }));
+}
+
+// 開票：1人ずつ公開する。サーバーの残り時間を基準にするので全員の画面がほぼ揃う
+const FIRST = 1000, STEP = 1200;
+let reveal = null;
+
+function renderResult(s) {
+  const r = s.result;
+  if (!r) { clearInterval(reveal?.timer); reveal = null; $("result").replaceChildren(); return; }
+  const key = `${session.code}:${s.round}`;
+  if (reveal?.key === key) return;
+  clearInterval(reveal?.timer);
+  const duration = r.duration || 12;
+  const elapsed = s.phase === "finished" ? Infinity : (duration - s.seconds_left) * 1000;
+  reveal = { key, rows: r.rows, shown: 0, start: Date.now() - elapsed };
+  const head = el("h2", ""), sub = el("p", ""), list = el("ul", "", "reveal");
+  $("result").replaceChildren(head, sub, list);
+  const tick = () => {
+    const due = Math.max(0, Math.min(r.rows.length, Math.floor((Date.now() - reveal.start - FIRST) / STEP) + 1));
+    const added = due > reveal.shown;
+    while (reveal.shown < due) list.prepend(card(r.rows[reveal.shown++]));
+    const open = r.rows.slice(0, reveal.shown);
+    const done = reveal.shown === r.rows.length;
+    const votes = (v) => open.filter((x) => x.vote === v).length;
+    head.textContent = !done ? `開票中… ${reveal.shown}/${r.rows.length}`
+      : r.a + r.b === 0 ? "投票なし"
+      : r.b === 0 ? "全員協力！"
+      : r.b <= r.a ? "裏切り成功！"
+      : "裏切りすぎ！全員損";
+    sub.textContent = `協力 ${votes("A")}票 ／ 裏切り ${votes("B")}票 ／ 寝返り ${open.filter(betrayed).length}人`;
+    list.classList.toggle("done", done);
+    if (done) clearInterval(reveal.timer);
+    if (added && lastState) renderPlayers(lastState);
+  };
+  reveal.timer = setInterval(tick, 200);
+  tick();
+}
+
+const betrayed = (row) => Boolean(row.vote && row.declared && row.vote !== row.declared);
+
+function card(row) {
+  const kind = !row.vote ? "未投票" : !row.declared ? "宣言なし" : betrayed(row) ? "🗡 寝返り！" : "宣言どおり";
+  const li = el("li", "", betrayed(row) ? "betray" : "");
+  const top = el("div", "", "who");
+  top.append(el("b", row.name), el("span", kind), el("b", `${row.delta > 0 ? "+" : ""}${row.delta}`, "delta"));
+  const flow = el("div", "", "flow");
+  const chip = (title, v, cls) => {
+    const box = el("div", "", `chip ${v || "none"} ${cls}`);
+    box.append(el("small", title), el("b", LABEL[v] || "なし"));
+    return box;
+  };
+  flow.append(chip("宣言", row.declared, ""), el("span", "➜", "arrow"), chip("投票", row.vote, "late"));
+  li.append(top, flow);
+  return li;
+}
+
 function render(s) {
   lastState = s;
   $("home").hidden = true; $("game").hidden = false;
@@ -95,43 +177,9 @@ function render(s) {
   for (const [id, v] of [["a", "A"], ["b", "B"]]) $(id).classList.toggle("on", picked === v);
   $("again").hidden = !(s.phase === "finished" && s.me.is_host);
 
-  $("result").replaceChildren();
-  if (s.result) {
-    const r = s.result;
-    const win = r.a + r.b === 0 ? "投票なし"
-      : r.b === 0 ? "全員協力！"
-      : r.b <= r.a ? "裏切り成功！"
-      : "裏切りすぎ！全員損";
-    $("result").append(el("h2", win), el("p", `協力 ${r.a}票 ／ 裏切り ${r.b}票 ／ 寝返り ${r.betrayers}人`));
-    const ul = el("ul", "");
-    for (const row of r.rows) {
-      const betray = row.vote && row.declared && row.vote !== row.declared;
-      ul.append(el("li", `${row.name}：宣言 ${LABEL[row.declared] || "−"} → 投票 ${LABEL[row.vote] || "−"}${betray ? " 🗡寝返り" : ""}　${row.delta > 0 ? "+" : ""}${row.delta}`, betray ? "betray" : ""));
-    }
-    $("result").append(ul);
-  }
+  renderResult(s);
 
-  const count = (v) => s.players.filter((p) => p.declared === v).length;
-  $("rankLabel").textContent = `順位表（${s.players.length}人）`
-    + (s.phase === "talk" ? `　宣言 協力${count("A")}・裏切り${count("B")}` : "");
-  if (s.phase === "finished" && lastPhase !== "finished") $("rank").open = true;
-  lastPhase = s.phase;
-
-  // 最終結果は常に順位順（サーバーの並び）
-  $("sort").hidden = s.phase === "finished";
-  $("sort").textContent = byCoins ? "並び：コインの多い順（押すと参加順）" : "並び：参加順（押すとコインの多い順）";
-  const list = byCoins && s.phase !== "finished" ? [...s.players].sort((x, y) => y.coins - x.coins) : s.players;
-  $("players").replaceChildren(...list.map((p) => {
-    const li = el("li", "", p.online ? "" : "off");
-    let tag = "";
-    if (s.phase === "talk") tag = p.declared ? `宣言 ${LABEL[p.declared]}` : "考え中";
-    if (s.phase === "vote") tag = p.voted ? "投票済" : "投票中";
-    const mark = `${p.is_host ? "👑" : ""}${p.name === s.me.name ? "（あなた）" : ""}`;
-    const coins = s.phase === "finished"
-      ? `${p.rank}位 ${p.final}コイン（ボーナス+${p.bonus}）` : `${p.coins}コイン`;
-    li.append(el("span", `${p.name}${mark}`), el("span", tag, "tag"), el("b", coins));
-    return li;
-  }));
+  renderPlayers(s);
 
   $("msg").disabled = s.phase === "vote";
   $("msg").placeholder = s.phase === "vote" ? "投票中は発言できません" : "相談する";
