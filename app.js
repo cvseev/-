@@ -100,7 +100,7 @@ function renderPlayers(s) {
 }
 
 // 開票：1人ずつ公開する。サーバーの残り時間を基準にするので全員の画面がほぼ揃う
-const FIRST = 1000, STEP = 1200;
+const FIRST = 1000, STEP = 2000;
 let reveal = null;
 
 function renderResult(s) {

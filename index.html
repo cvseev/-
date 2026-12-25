@@ -16,18 +16,27 @@
   <button id="create">部屋を作る</button>
   <label>部屋コード<input id="code" maxlength="5" autocomplete="off" autocapitalize="characters"></label>
   <button id="join" class="sub">参加する</button>
-  <details><summary>ルール</summary>
-    <ul>
-      <li>2〜20人・全10ラウンド・最初は500コイン</li>
-      <li>相談（60秒）で「協力」か「裏切り」を<b>宣言</b>し、秘密投票（30秒）で本当の票を入れる</li>
-      <li>投票した全員が「協力」：全員 +200</li>
-      <li>「裏切り」が半数以下：裏切り +300／協力 −50</li>
-      <li>「裏切り」が半数超：全員 −100</li>
-      <li>宣言どおりに投票 +50</li>
-      <li>寝返り（宣言と違う票）：寝返った人が投票者の半数以下なら +150、半数を超えたら −100</li>
-      <li>未投票 −50</li>
-      <li>最後に順位ボーナス：1位+300、2位+200、3位+100、4位以下+50（上限5,000）</li>
-    </ul>
+  <details class="rules"><summary>ルール（図解）</summary>
+    <p>2〜20人・全10ラウンド・最初は500コイン</p>
+    <h3>① 1ラウンドの流れ</h3>
+    <ol class="steps">
+      <li><span>💬</span><b>相談・宣言</b><small>60秒／ウソOK</small></li>
+      <li><span>🤫</span><b>秘密投票</b><small>30秒</small></li>
+      <li><span>📣</span><b>開票</b><small>1人ずつ</small></li>
+    </ol>
+    <h3>② 投票の点数</h3>
+    <p class="legend"><i class="A"></i>協力　<i class="B"></i>裏切り</p>
+    <div class="case"><b>全員が協力</b><div class="dots"><i class="A"></i><i class="A"></i><i class="A"></i><i class="A"></i><i class="A"></i></div><div class="pay"><span class="A">全員 +200</span></div></div>
+    <div class="case"><b>裏切りが半数以下</b><div class="dots"><i class="A"></i><i class="A"></i><i class="A"></i><i class="B"></i><i class="B"></i></div><div class="pay"><span class="B">裏切り +300</span><span class="A">協力 −50</span></div></div>
+    <div class="case"><b>裏切りが半数超</b><div class="dots"><i class="A"></i><i class="A"></i><i class="B"></i><i class="B"></i><i class="B"></i></div><div class="pay"><span class="none">全員 −100</span></div></div>
+    <h3>③ 宣言のボーナス（②に足す）</h3>
+    <div class="move"><span class="tag2 A">宣言 協力</span>➜<span class="tag2 A">投票 協力</span><b>+50</b><small>宣言どおり（裏切り→裏切りも同じ）</small></div>
+    <div class="move"><span class="tag2 A">宣言 協力</span>➜<span class="tag2 B">投票 裏切り</span><b>+150</b><small>寝返り：寝返った人が半数以下（逆向きも同じ）</small></div>
+    <div class="move"><span class="tag2 A">宣言 協力</span>➜<span class="tag2 B">投票 裏切り</span><b>−100</b><small>寝返り：寝返った人が半数超</small></div>
+    <p>投票しないと −50（人数の判定には含めない）</p>
+    <h3>④ 最後に順位ボーナス</h3>
+    <div class="ranks"><span>🥇<b>+300</b></span><span>🥈<b>+200</b></span><span>🥉<b>+100</b></span><span>4位〜<b>+50</b></span></div>
+    <p><small>コインは0〜5,000</small></p>
   </details>
 </section>
 

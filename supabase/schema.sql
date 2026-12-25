@@ -82,7 +82,7 @@ begin
     )
     select jsonb_build_object('a', a, 'b', b, 'betrayers', t, 'rows', jsonb_agg(
       jsonb_build_object('name', name, 'declared', declared, 'vote', vote, 'delta', delta, 'before', coins) order by random()),
-      'duration', ceil(8 + 1.2 * count(*))::int)
+      'duration', ceil(8 + 2 * count(*))::int)
       into res from d;
     update rooms set phase = 'result', deadline = now() + make_interval(secs => (res->>'duration')::int), last_result = res where code = p_code;
   elsif r.phase = 'result' and now() >= r.deadline then
