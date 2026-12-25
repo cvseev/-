@@ -98,7 +98,10 @@ function render(s) {
   $("result").replaceChildren();
   if (s.result) {
     const r = s.result;
-    const win = r.a === r.b ? "同数！" : `「${r.a > r.b ? LABEL.A : LABEL.B}」が多数派！`;
+    const win = r.a + r.b === 0 ? "投票なし"
+      : r.b === 0 ? "全員協力！"
+      : r.b <= r.a ? "裏切り成功！"
+      : "裏切りすぎ！全員損";
     $("result").append(el("h2", win), el("p", `協力 ${r.a}票 ／ 裏切り ${r.b}票 ／ 寝返り ${r.betrayers}人`));
     const ul = el("ul", "");
     for (const row of r.rows) {

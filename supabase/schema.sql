@@ -66,7 +66,10 @@ begin
     with d as (
       select id, name, declared, vote, coins,
         case when vote is null then -50 else
-          (case when a = b then 0 when (vote = 'A') = (a > b) then 100 else -50 end)
+          -- A=協力 B=裏切り: 全員協力 +200 / 裏切りが半数以下なら裏切り +300・協力 -50 / 半数超は全員 -100
+          (case when b = 0 then 200
+                when b * 2 <= a + b then (case when vote = 'B' then 300 else -50 end)
+                else -100 end)
           + (case when declared is null then 0
                   when vote = declared then 50
                   when t * 2 <= a + b then 150
