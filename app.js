@@ -1,6 +1,6 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
-let session = null, timer = null, lastLog = "";
+let session = null, timer = null, lastLog = "", lastPhase = "";
 try { session = JSON.parse(sessionStorage.getItem("uragiri")); } catch {}
 
 async function rpc(name, args) {
@@ -104,6 +104,12 @@ function render(s) {
     }
     $("result").append(ul);
   }
+
+  const count = (v) => s.players.filter((p) => p.declared === v).length;
+  $("rankLabel").textContent = `順位表（${s.players.length}人）`
+    + (s.phase === "talk" ? `　宣言 A ${count("A")}・B ${count("B")}` : "");
+  if (s.phase === "finished" && lastPhase !== "finished") $("rank").open = true;
+  lastPhase = s.phase;
 
   $("players").replaceChildren(...s.players.map((p) => {
     const li = el("li", "", p.online ? "" : "off");

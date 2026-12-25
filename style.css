@@ -20,7 +20,9 @@ ul { list-style:none; padding:0; }
 #players li.off { opacity:.5; }
 .tag { color:#ffd23f; }
 .betray { color:#ff8589; }
-#log { max-height:200px; overflow-y:auto; overflow-wrap:anywhere; }
+#log { max-height:140px; overflow-y:auto; overflow-wrap:anywhere; }
 #say { display:flex; gap:8px; } #say button { width:auto; margin:0; white-space:nowrap; }
 #error { color:#ff8589; }
 details { margin-top:24px; } details ul { list-style:disc; padding-left:20px; }
+#rank { margin-top:12px; } #rank summary { padding:10px 12px; background:#3a3550; border-radius:8px; cursor:pointer; font-weight:bold; }
+#rank ul { list-style:none; padding-left:0; }
