@@ -1,6 +1,6 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
-let session = null, timer = null, lastLog = "", lastPhase = "";
+let session = null, timer = null, lastLog = "", lastPhase = "", byCoins = false, lastState = null;
 try { session = JSON.parse(sessionStorage.getItem("uragiri")); } catch {}
 
 async function rpc(name, args) {
@@ -70,6 +70,7 @@ function el(tag, text, cls) {
 }
 
 function render(s) {
+  lastState = s;
   $("home").hidden = true; $("game").hidden = false;
   $("roomCode").textContent = session.code;
   const sec = Math.ceil(s.seconds_left || 0);
@@ -111,7 +112,11 @@ function render(s) {
   if (s.phase === "finished" && lastPhase !== "finished") $("rank").open = true;
   lastPhase = s.phase;
 
-  $("players").replaceChildren(...s.players.map((p) => {
+  // 最終結果は常に順位順（サーバーの並び）
+  $("sort").hidden = s.phase === "finished";
+  $("sort").textContent = byCoins ? "並び：コインの多い順（押すと参加順）" : "並び：参加順（押すとコインの多い順）";
+  const list = byCoins && s.phase !== "finished" ? [...s.players].sort((x, y) => y.coins - x.coins) : s.players;
+  $("players").replaceChildren(...list.map((p) => {
     const li = el("li", "", p.online ? "" : "off");
     let tag = "";
     if (s.phase === "talk") tag = p.declared ? `宣言 ${p.declared}` : "考え中";
@@ -133,6 +138,7 @@ function render(s) {
   }
 }
 
+$("sort").onclick = () => { byCoins = !byCoins; render(lastState); };
 $("create").onclick = () => enter("create_room", { p_name: $("name").value });
 $("join").onclick = () => enter("join_room", { p_code: $("code").value, p_name: $("name").value });
 $("start").onclick = () => act("start_game");
