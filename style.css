@@ -52,3 +52,4 @@ i.A { background:#2b9d69; } i.B { background:var(--red); }
 .tag2 { border-radius:6px; padding:2px 8px; font-size:.85rem; }
 .tag2.A { background:#1f6f4a; } .tag2.B { background:#a8323a; }
 .ranks { display:flex; gap:8px; } .ranks span { flex:1; display:flex; flex-direction:column; align-items:center; background:var(--card); border-radius:8px; padding:8px 0; }
+select { width:100%; padding:12px; font-size:16px; border-radius:8px; border:1px solid #474259; background:var(--card); color:var(--text); }

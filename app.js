@@ -158,15 +158,16 @@ function render(s) {
   $("home").hidden = true; $("game").hidden = false;
   $("roomCode").textContent = session.code;
   const sec = Math.ceil(s.seconds_left || 0);
+  const roundName = s.round === s.total ? "🔥最終R（2倍）" : `第${s.round}/${s.total}R `;
   $("status").textContent = {
     lobby: `参加者 ${s.players.length}/20`,
-    talk: `第${s.round}/10R 相談 ${sec}秒`,
-    vote: `第${s.round}/10R 秘密投票 ${sec}秒`,
-    result: `第${s.round}/10R 結果 ${sec}秒`,
+    talk: `${roundName}相談 ${sec}秒`,
+    vote: `${roundName}秘密投票 ${sec}秒`,
+    result: `${roundName}結果 ${sec}秒`,
     finished: "最終結果",
   }[s.phase];
   $("lobby").hidden = s.phase !== "lobby";
-  $("start").hidden = !s.me.is_host;
+  $("start").hidden = $("roundsLabel").hidden = !s.me.is_host;
   $("start").disabled = s.players.length < 2;
   $("choice").hidden = !["talk", "vote"].includes(s.phase);
   $("skip").hidden = !(s.phase === "talk" && s.me.is_host);
@@ -194,7 +195,7 @@ function render(s) {
 $("sort").onclick = () => { byCoins = !byCoins; render(lastState); };
 $("create").onclick = () => enter("create_room", { p_name: $("name").value });
 $("join").onclick = () => enter("join_room", { p_code: $("code").value, p_name: $("name").value });
-$("start").onclick = () => act("start_game");
+$("start").onclick = () => act("start_game", { p_rounds: Number($("rounds").value) });
 $("skip").onclick = () => act("skip_talk");
 $("again").onclick = () => act("play_again");
 $("a").onclick = () => act("choose", { p_choice: "A" });

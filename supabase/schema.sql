@@ -8,6 +8,7 @@ create table if not exists public.rooms (
   last_result jsonb,
   created_at timestamptz not null default now()
 );
+alter table public.rooms add column if not exists total_rounds int not null default 10;
 create table if not exists public.players (
   id uuid primary key default gen_random_uuid(),
   token uuid not null unique default gen_random_uuid(),
@@ -72,9 +73,9 @@ begin
                 else -100 end)
           + (case when declared is null then 0
                   when vote = declared then 50
-                  when t * 2 <= a + b then 150
+                  when t * 2 <= a + b then 75
                   else -100 end)
-        end as delta
+        end * (case when r.round >= r.total_rounds then 2 else 1 end) as delta  -- 最終ラウンドは2倍
       from players where room_code = p_code
     ), u as (
       update players pl set coins = greatest(0, least(5000, d.coins + d.delta))
@@ -86,7 +87,7 @@ begin
       into res from d;
     update rooms set phase = 'result', deadline = now() + make_interval(secs => (res->>'duration')::int), last_result = res where code = p_code;
   elsif r.phase = 'result' and now() >= r.deadline then
-    if r.round < 10 then
+    if r.round < r.total_rounds then
       update players set declared = null, vote = null where room_code = p_code;
       update rooms set phase = 'talk', round = round + 1, deadline = now() + interval '60 seconds' where code = p_code;
     else
@@ -131,13 +132,15 @@ begin
   return join_room(c, p_name);
 end $$;
 
-create or replace function public.start_game(p_code text, p_token uuid) returns void
+drop function if exists public.start_game(text, uuid);
+create or replace function public.start_game(p_code text, p_token uuid, p_rounds int) returns void
 language plpgsql security definer set search_path = public as $$
 declare p players := _me(p_code, p_token);
 begin
   if not exists (select 1 from rooms where code = p_code and host_id = p.id and phase = 'lobby') then raise exception 'ホストだけが開始できます'; end if;
   if (select count(*) from players where room_code = p_code) < 2 then raise exception '2人以上必要です'; end if;
-  update rooms set phase = 'talk', round = 1, deadline = now() + interval '60 seconds' where code = p_code;
+  if p_rounds is null or p_rounds not in (5, 10) then raise exception 'ラウンド数は5か10です'; end if;
+  update rooms set phase = 'talk', round = 1, total_rounds = p_rounds, deadline = now() + interval '60 seconds' where code = p_code;
 end $$;
 
 create or replace function public.skip_talk(p_code text, p_token uuid) returns void
@@ -196,7 +199,7 @@ begin
   select * into r from rooms where code = p_code;
   select * into p from players where id = p.id;
   return jsonb_build_object(
-    'phase', r.phase, 'round', r.round,
+    'phase', r.phase, 'round', r.round, 'total', r.total_rounds,
     'seconds_left', greatest(0, extract(epoch from r.deadline - now())),
     'me', jsonb_build_object('name', p.name, 'declared', p.declared, 'vote', p.vote, 'is_host', r.host_id = p.id),
     'players', (select jsonb_agg(jsonb_build_object(
@@ -211,7 +214,7 @@ end $$;
 
 revoke execute on function public._me(text, uuid), public._advance(text) from public, anon, authenticated;
 grant execute on function
-  public.create_room(text), public.join_room(text, text), public.start_game(text, uuid),
+  public.create_room(text), public.join_room(text, text), public.start_game(text, uuid, int),
   public.skip_talk(text, uuid), public.choose(text, uuid, text), public.send_message(text, uuid, text),
   public.play_again(text, uuid), public.leave_room(text, uuid), public.get_state(text, uuid)
 to anon, authenticated;

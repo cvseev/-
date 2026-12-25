@@ -17,7 +17,7 @@
   <label>部屋コード<input id="code" maxlength="5" autocomplete="off" autocapitalize="characters"></label>
   <button id="join" class="sub">参加する</button>
   <details class="rules"><summary>ルール（図解）</summary>
-    <p>2〜20人・全10ラウンド・最初は500コイン</p>
+    <p>2〜20人・5か10ラウンド（ホストが選ぶ）・最初は500コイン</p>
     <h3>① 1ラウンドの流れ</h3>
     <ol class="steps">
       <li><span>💬</span><b>相談・宣言</b><small>60秒／ウソOK</small></li>
@@ -31,9 +31,10 @@
     <div class="case"><b>裏切りが半数超</b><div class="dots"><i class="A"></i><i class="A"></i><i class="B"></i><i class="B"></i><i class="B"></i></div><div class="pay"><span class="none">全員 −100</span></div></div>
     <h3>③ 宣言のボーナス（②に足す）</h3>
     <div class="move"><span class="tag2 A">宣言 協力</span>➜<span class="tag2 A">投票 協力</span><b>+50</b><small>宣言どおり（裏切り→裏切りも同じ）</small></div>
-    <div class="move"><span class="tag2 A">宣言 協力</span>➜<span class="tag2 B">投票 裏切り</span><b>+150</b><small>寝返り：寝返った人が半数以下（逆向きも同じ）</small></div>
+    <div class="move"><span class="tag2 A">宣言 協力</span>➜<span class="tag2 B">投票 裏切り</span><b>+75</b><small>寝返り：寝返った人が半数以下（逆向きも同じ）</small></div>
     <div class="move"><span class="tag2 A">宣言 協力</span>➜<span class="tag2 B">投票 裏切り</span><b>−100</b><small>寝返り：寝返った人が半数超</small></div>
     <p>投票しないと −50（人数の判定には含めない）</p>
+    <p>🔥 <b>最終ラウンドは②③と未投票の点数がすべて2倍</b></p>
     <h3>④ 最後に順位ボーナス</h3>
     <div class="ranks"><span>🥇<b>+300</b></span><span>🥈<b>+200</b></span><span>🥉<b>+100</b></span><span>4位〜<b>+50</b></span></div>
     <p><small>コインは0〜5,000</small></p>
@@ -44,6 +45,9 @@
   <div class="bar"><b>部屋 <span id="roomCode"></span></b><span id="status"></span></div>
   <div id="lobby">
     <button id="invite" class="sub">招待リンクをコピー</button>
+    <label id="roundsLabel">ラウンド数
+      <select id="rounds"><option value="5">5ラウンド（短め）</option><option value="10" selected>10ラウンド</option></select>
+    </label>
     <button id="start">ゲーム開始</button>
   </div>
   <div id="choice">
