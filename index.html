@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>裏切りの多数決 ONLINE</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1><span>裏切り</span>の多数決 <small>ONLINE</small></h1>
+<p id="error" role="alert" hidden></p>
+
+<section id="home">
+  <label>なまえ（12文字まで）<input id="name" maxlength="12" autocomplete="off"></label>
+  <button id="create">部屋を作る</button>
+  <label>部屋コード<input id="code" maxlength="5" autocomplete="off" autocapitalize="characters"></label>
+  <button id="join" class="sub">参加する</button>
+  <details><summary>ルール</summary>
+    <ul>
+      <li>2〜20人・全10ラウンド・最初は500コイン</li>
+      <li>相談（60秒）でAかBを<b>宣言</b>し、秘密投票（30秒）で本当の票を入れる</li>
+      <li>多数派 +100／少数派 −50／同数 0</li>
+      <li>宣言どおりに投票 +50</li>
+      <li>裏切り（宣言と違う票）：裏切り者が投票者の半数以下なら +150、半数を超えたら −100</li>
+      <li>未投票 −50</li>
+      <li>最後に順位ボーナス：1位+300、2位+200、3位+100、4位以下+50（上限5,000）</li>
+    </ul>
+  </details>
+</section>
+
+<section id="game" hidden>
+  <div class="bar"><b>部屋 <span id="roomCode"></span></b><span id="status"></span></div>
+  <div id="lobby">
+    <button id="invite" class="sub">招待リンクをコピー</button>
+    <button id="start">ゲーム開始</button>
+  </div>
+  <div id="choice">
+    <p id="choiceLabel"></p>
+    <div class="ab"><button id="a">A</button><button id="b">B</button></div>
+    <button id="skip" class="sub">相談を終えて投票へ</button>
+  </div>
+  <div id="result"></div>
+  <button id="again">同じメンバーでもう一度</button>
+  <ul id="players"></ul>
+  <div id="chat">
+    <ul id="log"></ul>
+    <form id="say"><input id="msg" maxlength="100" placeholder="相談する" autocomplete="off"><button>送信</button></form>
+  </div>
+  <button id="leave" class="link">退出する</button>
+</section>
+</main>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
