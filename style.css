@@ -60,3 +60,4 @@ select { width:100%; padding:12px; font-size:16px; border-radius:8px; border:1px
 #clock.urgent b { color:#ff8589; } #clock.urgent #progress { background:var(--red); }
 #banner { position:fixed; inset:0; z-index:10; display:flex; flex-direction:column; align-items:center; justify-content:center; background:rgba(20,18,28,.96); }
 #banner small { font-size:1.1rem; color:#ffd23f; } #banner b { font-size:2.6rem; animation:pop .35s ease-out; }
+#join { background:#2f7de1; }
