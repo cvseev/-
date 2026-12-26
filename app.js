@@ -83,7 +83,7 @@ function drawClock() {
   if (intro) {
     $("bannerSub").textContent = s.phase === "finished" ? "全ラウンド終了"
       : s.total > 1 && s.round === s.total ? "🔥 最終ラウンド（点数2倍）" : `第${s.round}ラウンド`;
-    $("bannerTitle").textContent = { talk: "宣言フェーズ", vote: "投票フェーズ", result: "開票フェーズ", finished: "最終結果" }[s.phase];
+    $("bannerTitle").textContent = { talk: "宣言フェーズ", vote: "選択フェーズ", result: "開票フェーズ", finished: "最終結果" }[s.phase];
   }
   $("clock").hidden = !s.deadline;
   if (!s.deadline) return;
@@ -125,7 +125,7 @@ function renderPlayers(s) {
     const li = el("li", "", p.online ? "" : "off");
     let tag = "";
     if (s.phase === "talk") tag = p.declared ? `宣言 ${LABEL[p.declared]}` : "考え中";
-    if (s.phase === "vote") tag = p.voted ? "投票済" : "投票中";
+    if (s.phase === "vote") tag = p.voted ? "選択済" : "選択中";
     const mark = `${p.is_host ? "👑" : ""}${p.name === s.me.name ? "（あなた）" : ""}`;
     const coins = s.phase === "finished"
       ? `${p.rank}位 ${p.final}コイン（ボーナス+${p.bonus}）` : `${p.coins}コイン`;
@@ -197,7 +197,7 @@ function render(s) {
   $("status").textContent = {
     lobby: `参加者 ${s.players.length}/20`,
     talk: `${roundName}宣言フェーズ`,
-    vote: `${roundName}投票フェーズ`,
+    vote: `${roundName}選択フェーズ`,
     result: `${roundName}開票フェーズ`,
     finished: "最終結果",
   }[s.phase];
@@ -218,7 +218,7 @@ function render(s) {
   renderPlayers(s);
 
   $("msg").disabled = s.phase === "vote";
-  $("msg").placeholder = s.phase === "vote" ? "投票中は発言できません" : "相談する";
+  $("msg").placeholder = s.phase === "vote" ? "選択中は発言できません" : "相談する";
   const log = JSON.stringify(s.messages);
   if (log !== lastLog) {
     lastLog = log;
