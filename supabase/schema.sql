@@ -269,6 +269,9 @@ begin
   if exists (select 1 from items where player_id = p.id and kind = p_kind and round <> r.round) then raise exception 'この権利はもう使いました'; end if;
   delete from items where player_id = p.id and kind = p_kind;
   if p_to is null then return; end if; -- 取り消し
+  if exists (select 1 from items where player_id = p.id and round = r.round)
+     or exists (select 1 from promises where room_code = p_code and accepted and round = r.round and p.id in (from_id, to_id))
+    then raise exception '権利は1ラウンドに1つまでです'; end if;
   select * into other from players where room_code = p_code and name = p_to;
   if other.id is null or other.id = p.id then raise exception '相手を選んでください'; end if;
   if p_kind = 'accuse' and other.declared is null then raise exception '宣言していない人は告発できません'; end if;

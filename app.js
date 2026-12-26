@@ -171,6 +171,10 @@ function renderItems(s) {
   if ($("items").hidden) return;
   for (const [kind, label] of [["accuse", "告発する"], ["ride", "便乗する"]]) {
     const item = s.items[kind], select = $(`${kind}Target`), button = $(kind);
+    // 1ラウンドに使える権利は1つ（約束が成立したラウンドも含む）
+    const other = s.items[kind === "accuse" ? "ride" : "accuse"].target
+      || s.promise.list.some((x) => x.from === s.me.name || x.to === s.me.name);
+    const blocked = !item.used && !item.target && Boolean(other);
     const names = s.players.filter((p) => p.name !== s.me.name && (kind === "ride" || p.declared)).map((p) => p.name);
     const key = JSON.stringify(names);
     if (key !== itemKeys[kind]) { // 選んでいる最中に作り直さない
@@ -180,9 +184,9 @@ function renderItems(s) {
       if (names.includes(chosen)) select.value = chosen;
     }
     if (item.target) select.value = item.target;
-    select.disabled = item.used || Boolean(item.target);
-    button.disabled = item.used || (!item.target && !names.length);
-    button.textContent = item.used ? "使用済み" : item.target ? "取り消す" : label;
+    select.disabled = item.used || blocked || Boolean(item.target);
+    button.disabled = item.used || blocked || (!item.target && !names.length);
+    button.textContent = item.used ? "使用済み" : item.target ? "取り消す" : blocked ? "次回以降" : label;
     button.classList.toggle("sub", Boolean(item.target));
     button.onclick = () => act("use_item", { p_kind: kind, p_to: item.target ? null : select.value });
   }

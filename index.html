@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>裏切りの多数決 ONLINE</title>
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <main>
@@ -36,6 +36,7 @@
     <div class="move"><span class="tag2 A">宣言 協力</span>➜<span class="tag2 B">投票 裏切り</span><b>−20</b><small>寝返り：寝返った人が半数超</small></div>
     <p>投票しないと −20（人数の判定には含めない）</p>
     <p>🔥 <b>最終ラウンドは、増える点も減る点も2倍！</b>（1ラウンドだけの場合は2倍なし）</p>
+    <p><b>⚠️ 約束・告発・便乗は、1ラウンドに1つまで</b></p>
     <h3>🤝 約束（1ゲーム1回）</h3>
     <p>宣言フェーズで相手に申し込み、OKされると成立（全員に公開）。点数は②③に足す</p>
     <div class="case"><b>2人とも守った</b><div class="pay"><span class="A">両方 +15</span></div></div>
@@ -79,6 +80,7 @@
   </div>
   <div id="items" class="panel">
     <b>🎯 権利（各1ゲーム1回・開票まで秘密）</b>
+    <p>1ラウンドに使える権利は1つ（約束も含む）</p>
     <p>投票がそろうと締め切るので、先に使おう</p>
     <p class="itemName">🔎 告発：寝返る人を当てる</p>
     <div class="pair"><select id="accuseTarget" aria-label="告発する相手"></select><button id="accuse"></button></div>
@@ -104,7 +106,7 @@
 <button id="mute" class="link"></button>
 </main>
 <div id="banner" hidden><small id="bannerSub"></small><b id="bannerTitle"></b></div>
-<script src="config.js?v=13"></script>
-<script src="app.js?v=13"></script>
+<script src="config.js?v=14"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>
