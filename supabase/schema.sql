@@ -9,6 +9,7 @@ create table if not exists public.rooms (
   created_at timestamptz not null default now()
 );
 alter table public.rooms add column if not exists total_rounds int not null default 10;
+alter table public.rooms add column if not exists powers boolean not null default true;
 create table if not exists public.players (
   id uuid primary key default gen_random_uuid(),
   token uuid not null unique default gen_random_uuid(),
@@ -201,14 +202,15 @@ begin
 end $$;
 
 drop function if exists public.start_game(text, uuid);
-create or replace function public.start_game(p_code text, p_token uuid, p_rounds int) returns void
+drop function if exists public.start_game(text, uuid, int);
+create or replace function public.start_game(p_code text, p_token uuid, p_rounds int, p_powers boolean default true) returns void
 language plpgsql security definer set search_path = public as $$
 declare p players := _me(p_code, p_token);
 begin
   if not exists (select 1 from rooms where code = p_code and host_id = p.id and phase = 'lobby') then raise exception 'ホストだけが開始できます'; end if;
   if (select count(*) from players where room_code = p_code and not is_gm) < 2 then raise exception '2人以上必要です'; end if;
   if p_rounds is null or p_rounds not between 1 and 10 then raise exception 'ラウンド数は1〜10です'; end if;
-  update rooms set phase = 'talk', round = 1, total_rounds = p_rounds, deadline = now() + interval '62 seconds' where code = p_code;
+  update rooms set phase = 'talk', round = 1, total_rounds = p_rounds, powers = coalesce(p_powers, true), deadline = now() + interval '62 seconds' where code = p_code;
 end $$;
 
 create or replace function public.skip_talk(p_code text, p_token uuid) returns void
@@ -238,6 +240,7 @@ declare p players := _me(p_code, p_token); r rooms; other players;
 begin
   perform _advance(p_code);
   select * into r from rooms where code = p_code;
+  if not r.powers then raise exception 'このゲームは権利なしです'; end if;
   if r.phase <> 'talk' then raise exception '約束は宣言フェーズだけ申し込めます'; end if;
   if p_choice is null or p_choice not in ('A', 'B') then raise exception '約束の内容を選んでください'; end if;
   select * into other from players where room_code = p_code and name = p_to;
@@ -269,6 +272,7 @@ declare p players := _me(p_code, p_token); r rooms; other players;
 begin
   perform _advance(p_code);
   select * into r from rooms where code = p_code;
+  if not r.powers then raise exception 'このゲームは権利なしです'; end if;
   if r.phase <> 'vote' then raise exception '選択フェーズだけ使えます'; end if;
   if p_kind is null or p_kind not in ('accuse', 'ride') then raise exception '不明な権利です'; end if;
   if exists (select 1 from items where player_id = p.id and kind = p_kind and round <> r.round) then raise exception 'この権利はもう使いました'; end if;
@@ -330,7 +334,7 @@ begin
   select * into r from rooms where code = p_code;
   select * into p from players where id = p.id;
   return jsonb_build_object(
-    'phase', r.phase, 'round', r.round, 'total', r.total_rounds,
+    'phase', r.phase, 'round', r.round, 'total', r.total_rounds, 'powers', r.powers,
     'seconds_left', greatest(0, extract(epoch from r.deadline - now())),
     'me', jsonb_build_object('name', p.name, 'declared', p.declared, 'vote', p.vote, 'is_host', r.host_id = p.id, 'is_gm', p.is_gm),
     'gm', (select name from players where room_code = p_code and is_gm),
@@ -364,7 +368,7 @@ end $$;
 
 revoke execute on function public._me(text, uuid), public._advance(text) from public, anon, authenticated;
 grant execute on function
-  public.create_room(text), public.join_room(text, text), public.start_game(text, uuid, int),
+  public.create_room(text), public.join_room(text, text), public.start_game(text, uuid, int, boolean),
   public.skip_talk(text, uuid), public.choose(text, uuid, text), public.send_message(text, uuid, text),
   public.play_again(text, uuid), public.leave_room(text, uuid),
   public.propose_promise(text, uuid, text, text), public.answer_promise(text, uuid, bigint, boolean),

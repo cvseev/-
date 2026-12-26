@@ -32,13 +32,31 @@ async function enter(name, args) {
   try {
     showError();
     session = await rpc(name, args);
-    try { sessionStorage.setItem("uragiri", JSON.stringify(session)); } catch {}
+    try {
+      sessionStorage.setItem("uragiri", JSON.stringify(session));
+      localStorage.setItem("uragiri-last", JSON.stringify({ ...session, name: args.p_name.trim() }));
+    } catch {}
     poll();
   } catch (e) { showError(e.message); }
 }
+// 閉じたタブから戻れるように、最後に入った部屋を端末に覚えておく
+function saved() {
+  try { return JSON.parse(localStorage.getItem("uragiri-last")); } catch { return null; }
+}
+function drawRejoin() {
+  const last = saved();
+  $("rejoin").hidden = !last;
+  if (last) $("rejoin").textContent = `部屋 ${last.code} に「${last.name}」で戻る`;
+}
 function leave() {
+  const token = session?.token;
   session = null; lastState = null; shownPhase = ""; clearTimeout(timer);
-  try { sessionStorage.removeItem("uragiri"); } catch {}
+  try {
+    // 別のタブで入った部屋の記録は消さない
+    if (saved()?.token === token) localStorage.removeItem("uragiri-last");
+    sessionStorage.removeItem("uragiri");
+  } catch {}
+  drawRejoin();
   $("home").hidden = false; $("game").hidden = true;
 }
 
@@ -147,7 +165,7 @@ let partnerKey = "";
 function renderPromise(s) {
   const pr = s.promise;
   const talking = s.phase === "talk";
-  $("incoming").replaceChildren(...(talking && pr ? pr.incoming : []).map((x) => {
+  $("incoming").replaceChildren(...(talking && pr && s.powers !== false ? pr.incoming : []).map((x) => {
     const box = el("div", "", "panel ask");
     const pair = el("div", "", "pair");
     for (const [label, ok] of [["約束する", true], ["断る", false]]) {
@@ -158,7 +176,7 @@ function renderPromise(s) {
     box.append(el("b", `🤝 ${x.from}さんから「2人で${LABEL[x.choice]}」の約束`), pair);
     return box;
   }));
-  $("promise").hidden = !pr || !["talk", "vote"].includes(s.phase) || (s.phase === "vote" && !pr.list.length);
+  $("promise").hidden = !pr || s.powers === false || !["talk", "vote"].includes(s.phase) || (s.phase === "vote" && !pr.list.length);
   if (!pr) return;
   $("promises").replaceChildren(...pr.list.map((x) => el("li", `${x.from} 🤝 ${x.to}：2人で${LABEL[x.choice]}`)));
   $("promiseForm").hidden = !talking || pr.used || s.me.is_gm;
@@ -176,7 +194,7 @@ function renderPromise(s) {
 
 const itemKeys = {};
 function renderItems(s) {
-  $("items").hidden = s.phase !== "vote" || !s.items || s.me.is_gm;
+  $("items").hidden = s.phase !== "vote" || !s.items || s.me.is_gm || s.powers === false;
   if ($("items").hidden) return;
   for (const [kind, label] of [["accuse", "告発する"], ["ride", "便乗する"]]) {
     const item = s.items[kind], select = $(`${kind}Target`), button = $(kind);
@@ -284,7 +302,7 @@ function render(s) {
   $("gmLine").textContent = s.gm ? `🎩 ゲームマスター：${s.gm}${s.me.is_gm ? "（あなた）" : ""}` : "";
   for (const node of [$("choiceLabel"), $("a").parentElement]) node.hidden = s.me.is_gm;
   $("lobby").hidden = s.phase !== "lobby";
-  $("start").hidden = $("roundsLabel").hidden = !s.me.is_host;
+  $("start").hidden = $("roundsLabel").hidden = $("powersLabel").hidden = !s.me.is_host;
   $("start").disabled = s.players.length < 2;
   $("choice").hidden = !["talk", "vote"].includes(s.phase);
   $("skip").hidden = !(s.phase === "talk" && s.me.is_host);
@@ -315,14 +333,25 @@ $("sort").onclick = () => { byCoins = !byCoins; render(lastState); };
 for (const [id, v] of [["promiseA", "A"], ["promiseB", "B"]]) {
   $(id).onclick = () => act("propose_promise", { p_to: $("partner").value, p_choice: v });
 }
+$("rejoin").onclick = () => {
+  const last = saved();
+  if (!last) return drawRejoin();
+  showError();
+  session = { code: last.code, token: last.token };
+  try { sessionStorage.setItem("uragiri", JSON.stringify(session)); } catch {}
+  poll();
+};
+drawRejoin();
 $("create").onclick = () => enter("create_room", { p_name: $("name").value });
 $("join").onclick = () => enter("join_room", { p_code: $("code").value, p_name: $("name").value });
-$("start").onclick = () => act("start_game", { p_rounds: Number($("rounds").value) });
+$("start").onclick = () => act("start_game", { p_rounds: Number($("rounds").value), p_powers: $("powers").checked });
 $("skip").onclick = () => act("skip_talk");
 $("again").onclick = () => act("play_again");
 $("a").onclick = () => act("choose", { p_choice: "A" });
 $("b").onclick = () => act("choose", { p_choice: "B" });
 $("leave").onclick = async () => {
+  if (lastState && !["lobby", "finished"].includes(lastState.phase)
+      && !confirm("退出すると、このゲームには戻れません。退出しますか？")) return;
   try { await rpc("leave_room", auth()); } catch {}
   leave(); showError();
 };

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>裏切りの多数決 ONLINE</title>
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
 <main>
@@ -12,6 +12,7 @@
 <p id="error" role="alert" hidden></p>
 
 <section id="home">
+  <button id="rejoin" hidden></button>
   <label>なまえ（12文字まで）<input id="name" maxlength="12" autocomplete="off"></label>
   <button id="create">部屋を作る（ゲームマスター）</button>
   <label>部屋コード<input id="code" maxlength="5" autocomplete="off" autocapitalize="characters"></label>
@@ -47,6 +48,7 @@
     </details>
     <details class="more"><summary>🎯 権利（約束・告発・便乗）</summary>
       <p class="warn">各1ゲーム1回・1ラウンドに1つまで</p>
+      <p><small>GMが開始時に「権利なし」にすることもできる</small></p>
       <h4>🤝 約束（宣言フェーズ）</h4>
       <p>相手がOKすると成立し、全員に公開</p>
       <table>
@@ -85,6 +87,7 @@
     <label id="roundsLabel">ラウンド数
       <select id="rounds"><option value="1">1ラウンド</option><option value="2">2ラウンド</option><option value="3">3ラウンド</option><option value="4">4ラウンド</option><option value="5">5ラウンド</option><option value="6">6ラウンド</option><option value="7">7ラウンド</option><option value="8">8ラウンド</option><option value="9">9ラウンド</option><option value="10" selected>10ラウンド</option></select>
     </label>
+    <label id="powersLabel" class="check"><input type="checkbox" id="powers" checked> 権利（約束・告発・便乗）あり<br><small>初めて遊ぶ時は外すと簡単です</small></label>
     <button id="start">ゲーム開始</button>
   </div>
   <div id="choice">
@@ -92,12 +95,6 @@
     <p id="choiceLabel"></p>
     <div class="ab"><button id="a">協力</button><button id="b">裏切り</button></div>
     <button id="skip" class="sub">相談を終えて選択へ</button>
-  </div>
-  <div id="result"></div>
-  <button id="again">同じメンバーでもう一度</button>
-  <div id="chat">
-    <ul id="log"></ul>
-    <form id="say"><input id="msg" maxlength="100" placeholder="相談する" autocomplete="off"><button>送信</button></form>
   </div>
   <div id="items" class="panel">
     <b>🎯 権利（各1ゲーム1回・開票まで秘密）</b>
@@ -107,6 +104,12 @@
     <div class="pair"><select id="accuseTarget" aria-label="告発する相手"></select><button id="accuse"></button></div>
     <p class="itemName">🚣 便乗：相手の投票の点数ももらう</p>
     <div class="pair"><select id="rideTarget" aria-label="便乗する相手"></select><button id="ride"></button></div>
+  </div>
+  <div id="result"></div>
+  <button id="again">同じメンバーでもう一度</button>
+  <div id="chat">
+    <ul id="log"></ul>
+    <form id="say"><input id="msg" maxlength="100" placeholder="相談する" autocomplete="off"><button>送信</button></form>
   </div>
   <div id="promise" class="panel">
     <b>🤝 約束（1ゲーム1回）</b>
@@ -127,7 +130,7 @@
 <button id="mute" class="link"></button>
 </main>
 <div id="banner" hidden><small id="bannerSub"></small><b id="bannerTitle"></b></div>
-<script src="config.js?v=19"></script>
-<script src="app.js?v=19"></script>
+<script src="config.js?v=20"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>
