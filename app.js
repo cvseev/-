@@ -282,6 +282,11 @@ document.addEventListener("click", (e) => {
     try { localStorage.setItem("uragiri-muted", muted ? "1" : "0"); } catch {}
     drawMute();
   }
+  // 順位表を開く時だけ「ポロン♪」と3音上がる（クリック時点ではまだ閉じている）
+  if (button.id === "rankLabel" && !$("rank").open) {
+    [523, 659, 784].forEach((f, i) => setTimeout(() => beep(f, f, 0.16), i * 80));
+    return;
+  }
   beep(...(SOUNDS[button.id] || [660, 720]));
 }, true);
 drawMute();
