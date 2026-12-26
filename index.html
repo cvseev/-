@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>裏切りの多数決 ONLINE</title>
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <main>
@@ -42,6 +42,13 @@
     <div class="case"><b>1人が破った</b><div class="pay"><span class="B">破った人 +20</span><span class="none">守った人 −20</span></div></div>
     <div class="case"><b>2人とも破った</b><div class="pay"><span class="none">両方 −30</span></div></div>
     <p><small>どちらかが未投票なら無効。最終ラウンドは2倍</small></p>
+    <h3>🔎 告発（1ゲーム1回）</h3>
+    <p>選択フェーズで「この人は寝返る」と指名（宣言した人だけ）</p>
+    <div class="case"><b>当たり（寝返った）</b><div class="pay"><span class="A">自分 +20</span><span class="B">相手 −20</span></div></div>
+    <div class="case"><b>外れ（宣言どおり）</b><div class="pay"><span class="B">自分 −20</span><span class="A">相手 +10</span></div></div>
+    <h3>🚣 便乗（1ゲーム1回）</h3>
+    <p>選択フェーズで1人を指名。その人の<b>②投票の点数</b>を自分ももらう（減点も）</p>
+    <p><small>告発・便乗は開票まで秘密。投票しない人がいれば無効で、権利は戻る。最終ラウンドは2倍</small></p>
     <h3>④ 最後に順位ボーナス（3位まで）</h3>
     <div class="ranks"><span>🥇<b>+300</b></span><span>🥈<b>+200</b></span><span>🥉<b>+100</b></span></div>
     <p><small>コインは0〜5,000</small></p>
@@ -70,6 +77,14 @@
     <ul id="log"></ul>
     <form id="say"><input id="msg" maxlength="100" placeholder="相談する" autocomplete="off"><button>送信</button></form>
   </div>
+  <div id="items" class="panel">
+    <b>🎯 権利（各1ゲーム1回・開票まで秘密）</b>
+    <p>投票がそろうと締め切るので、先に使おう</p>
+    <p class="itemName">🔎 告発：寝返る人を当てる</p>
+    <div class="pair"><select id="accuseTarget" aria-label="告発する相手"></select><button id="accuse"></button></div>
+    <p class="itemName">🚣 便乗：相手の投票の点数ももらう</p>
+    <div class="pair"><select id="rideTarget" aria-label="便乗する相手"></select><button id="ride"></button></div>
+  </div>
   <div id="promise" class="panel">
     <b>🤝 約束（1ゲーム1回）</b>
     <ul id="promises"></ul>
@@ -89,7 +104,7 @@
 <button id="mute" class="link"></button>
 </main>
 <div id="banner" hidden><small id="bannerSub"></small><b id="bannerTitle"></b></div>
-<script src="config.js?v=12"></script>
-<script src="app.js?v=12"></script>
+<script src="config.js?v=13"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

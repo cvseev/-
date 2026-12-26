@@ -165,6 +165,29 @@ function renderPromise(s) {
   }
 }
 
+const itemKeys = {};
+function renderItems(s) {
+  $("items").hidden = s.phase !== "vote" || !s.items;
+  if ($("items").hidden) return;
+  for (const [kind, label] of [["accuse", "告発する"], ["ride", "便乗する"]]) {
+    const item = s.items[kind], select = $(`${kind}Target`), button = $(kind);
+    const names = s.players.filter((p) => p.name !== s.me.name && (kind === "ride" || p.declared)).map((p) => p.name);
+    const key = JSON.stringify(names);
+    if (key !== itemKeys[kind]) { // 選んでいる最中に作り直さない
+      itemKeys[kind] = key;
+      const chosen = select.value;
+      select.replaceChildren(...names.map((n) => new Option(n, n)));
+      if (names.includes(chosen)) select.value = chosen;
+    }
+    if (item.target) select.value = item.target;
+    select.disabled = item.used || Boolean(item.target);
+    button.disabled = item.used || (!item.target && !names.length);
+    button.textContent = item.used ? "使用済み" : item.target ? "取り消す" : label;
+    button.classList.toggle("sub", Boolean(item.target));
+    button.onclick = () => act("use_item", { p_kind: kind, p_to: item.target ? null : select.value });
+  }
+}
+
 // 開票：1人ずつ公開する。サーバーの残り時間を基準にするので全員の画面がほぼ揃う
 const FIRST = 1000, STEP = 2000;
 let reveal = null;
@@ -216,6 +239,14 @@ function card(row) {
   };
   flow.append(chip("宣言", row.declared, ""), el("span", "➜", "arrow"), chip("投票", row.vote, "late"));
   li.append(top, flow);
+  for (const x of row.items || []) {
+    const text = x.type === "ride" ? `🚣 ${x.who}に便乗`
+      : x.type === "accuse" ? `🔎 ${x.who}を告発 → ${x.hit ? "当たり！" : "外れ"}`
+      : `🔎 ${x.who}に告発された → ${x.hit ? "見破られた！" : "潔白！"}`;
+    const line = el("div", `${text} `, "pline");
+    line.append(el("b", `${x.pts > 0 ? "+" : ""}${x.pts}`, "delta"));
+    li.append(line);
+  }
   if (row.promise) {
     const x = row.promise, line = el("div", `🤝 ${x.partner}と「2人で${LABEL[x.choice]}」→ ${x.kept ? "守った" : "破った！"} `, x.kept ? "pline" : "pline broke");
     line.append(el("b", `${x.pts > 0 ? "+" : ""}${x.pts}`, "delta"));
@@ -250,6 +281,7 @@ function render(s) {
   $("again").hidden = !(s.phase === "finished" && s.me.is_host);
 
   renderPromise(s);
+  renderItems(s);
   renderResult(s);
 
   renderPlayers(s);

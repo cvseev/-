@@ -83,3 +83,5 @@ input, select { transition:border-color .2s; }
 .pair { display:flex; gap:8px; }
 #promiseA { background:#1f8a5b; } #promiseB { background:#d13c42; }
 .pline { margin-top:6px; font-size:.9rem; } .pline.broke { color:#ff8589; font-weight:bold; }
+.panel .itemName { color:var(--text); margin-top:10px; }
+.pair select { flex:1; min-width:0; margin-top:8px; } .pair button { flex:1; }
