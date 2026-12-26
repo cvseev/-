@@ -67,14 +67,14 @@ begin
       into a, b, t from players where room_code = p_code;
     with d as (
       select id, name, declared, vote, coins,
-        case when vote is null then -10 else
-          -- A=協力 B=裏切り: 全員協力 +30 / 裏切りが半数以下なら裏切り +50・協力 -10 / 半数超は全員 -20
-          (case when b = 0 then 30
-                when b * 2 <= a + b then (case when vote = 'B' then 50 else -10 end)
-                else -20 end)
+        case when vote is null then -20 else
+          -- A=協力 B=裏切り: 全員協力 +20 / 裏切りが半数以下なら裏切り +30・協力 -20 / 半数超は全員 -50
+          (case when b = 0 then 20
+                when b * 2 <= a + b then (case when vote = 'B' then 30 else -20 end)
+                else -50 end)
           + (case when declared is null then 0
-                  when vote = declared then 10
-                  when t * 2 <= a + b then 15
+                  when vote = declared then 5
+                  when t * 2 <= a + b then 10
                   else -20 end)
         end * (case when r.total_rounds > 1 and r.round >= r.total_rounds then 2 else 1 end) as delta  -- 最終ラウンドは2倍
       from players where room_code = p_code
