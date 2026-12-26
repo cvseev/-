@@ -272,6 +272,29 @@ function beep(from, to, length = 0.09) {
     osc.start(t); osc.stop(t + length);
   } catch {} // 音が出せない環境ではそのまま遊べるようにする
 }
+// ノイズの高さを一気に上げて「シュッ」という音を作る
+function swish(length = 0.22) {
+  if (muted) return;
+  try {
+    audio ||= new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    const t = audio.currentTime;
+    const buffer = audio.createBuffer(1, Math.ceil(audio.sampleRate * length), audio.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const noise = audio.createBufferSource(), filter = audio.createBiquadFilter(), gain = audio.createGain();
+    noise.buffer = buffer;
+    filter.type = "bandpass";
+    filter.Q.value = 1.2;
+    filter.frequency.setValueAtTime(600, t);
+    filter.frequency.exponentialRampToValueAtTime(6000, t + length);
+    gain.gain.setValueAtTime(0.001, t);
+    gain.gain.exponentialRampToValueAtTime(0.5, t + length * 0.4);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + length);
+    noise.connect(filter).connect(gain).connect(audio.destination);
+    noise.start(t);
+  } catch {}
+}
 const SOUNDS = { a: [520, 880, 0.14], b: [330, 150, 0.18], start: [440, 990, 0.25] };
 function drawMute() { $("mute").textContent = muted ? "🔇 音：オフ" : "🔊 音：オン"; }
 document.addEventListener("click", (e) => {
@@ -282,11 +305,8 @@ document.addEventListener("click", (e) => {
     try { localStorage.setItem("uragiri-muted", muted ? "1" : "0"); } catch {}
     drawMute();
   }
-  // 順位表を開く時だけ「ポロン♪」と3音上がる（クリック時点ではまだ閉じている）
-  if (button.id === "rankLabel" && !$("rank").open) {
-    [523, 659, 784].forEach((f, i) => setTimeout(() => beep(f, f, 0.16), i * 80));
-    return;
-  }
+  // 順位表を開く時だけ「シュッ」（クリック時点ではまだ閉じている）
+  if (button.id === "rankLabel" && !$("rank").open) { swish(); return; }
   beep(...(SOUNDS[button.id] || [660, 720]));
 }, true);
 drawMute();
