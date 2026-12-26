@@ -94,10 +94,10 @@ begin
       -- vp は投票そのものの点数（便乗で写し取る分）
       select id, name, declared, vote, coins, m *
         case when vote is null then -20
-          -- A=協力 B=裏切り: 全員協力 +20 / 裏切りが半数以下なら裏切り +30・協力 -20 / 半数超は全員 -50
+          -- A=協力 B=裏切り: 全員協力 +20 / 裏切りが半数以下なら裏切り +30・協力 -20 / 半数超は裏切り -50・協力 -20
              when b = 0 then 20
              when b * 2 <= a + b then (case when vote = 'B' then 30 else -20 end)
-             else -50 end as vp
+             else (case when vote = 'B' then -50 else -20 end) end as vp
       from players where room_code = p_code and not is_gm
     ), base as (
       select id, name, declared, vote, coins, vp + m *

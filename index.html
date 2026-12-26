@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>裏切りの多数決 ONLINE</title>
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
 <main>
@@ -21,7 +21,7 @@
       <p class="keyTitle">まずはこの3つ！</p>
       <ol>
         <li><b>宣言はウソでもOK</b></li>
-        <li><b>裏切りは少数なら得</b><br>多すぎると全員が損</li>
+        <li><b>裏切りは少数なら得</b><br>多すぎると全員が損（裏切った人は大損）</li>
         <li><b>最後にコインが一番多い人が勝ち</b></li>
       </ol>
     </div>
@@ -35,7 +35,7 @@
     <p class="legend"><i class="A"></i>協力　<i class="B"></i>裏切り</p>
     <div class="case"><b>全員が協力</b><div class="dots"><i class="A"></i><i class="A"></i><i class="A"></i><i class="A"></i><i class="A"></i></div><div class="pay"><span class="A">全員 +20</span></div></div>
     <div class="case"><b>裏切りが半数以下</b><div class="dots"><i class="A"></i><i class="A"></i><i class="A"></i><i class="B"></i><i class="B"></i></div><div class="pay"><span class="B">裏切り +30</span><span class="A">協力 −20</span></div></div>
-    <div class="case"><b>裏切りが半数超</b><div class="dots"><i class="A"></i><i class="A"></i><i class="B"></i><i class="B"></i><i class="B"></i></div><div class="pay"><span class="none">全員 −50</span></div></div>
+    <div class="case"><b>裏切りが半数超</b><div class="dots"><i class="A"></i><i class="A"></i><i class="B"></i><i class="B"></i><i class="B"></i></div><div class="pay"><span class="B">裏切り −50</span><span class="A">協力 −20</span></div></div>
     <p class="warn">🔥 最終ラウンドは、増える点も減る点も2倍！<br><small>（1ラウンドだけの場合は2倍なし）</small></p>
     <details class="more"><summary>📝 宣言のボーナス</summary>
       <table>
@@ -127,7 +127,7 @@
 <button id="mute" class="link"></button>
 </main>
 <div id="banner" hidden><small id="bannerSub"></small><b id="bannerTitle"></b></div>
-<script src="config.js?v=18"></script>
-<script src="app.js?v=18"></script>
+<script src="config.js?v=19"></script>
+<script src="app.js?v=19"></script>
 </body>
 </html>
