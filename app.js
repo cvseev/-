@@ -253,3 +253,35 @@ $("invite").onclick = async () => {
 $("code").value = new URLSearchParams(location.search).get("room") || "";
 if (session && $("code").value && $("code").value.toUpperCase() !== session.code) session = null;
 poll();
+
+// ボタンの効果音（音声ファイルなしで、その場で作る）
+let audio = null, muted = false;
+try { muted = localStorage.getItem("uragiri-muted") === "1"; } catch {}
+function beep(from, to, length = 0.09) {
+  if (muted) return;
+  try {
+    audio ||= new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume(); // iPhoneではタップの中で再開する必要がある
+    const t = audio.currentTime, osc = audio.createOscillator(), gain = audio.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(from, t);
+    osc.frequency.exponentialRampToValueAtTime(to, t + length);
+    gain.gain.setValueAtTime(0.18, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + length);
+    osc.connect(gain).connect(audio.destination);
+    osc.start(t); osc.stop(t + length);
+  } catch {} // 音が出せない環境ではそのまま遊べるようにする
+}
+const SOUNDS = { a: [520, 880, 0.14], b: [330, 150, 0.18], start: [440, 990, 0.25] };
+function drawMute() { $("mute").textContent = muted ? "🔇 音：オフ" : "🔊 音：オン"; }
+document.addEventListener("click", (e) => {
+  const button = e.target.closest("button, summary");
+  if (!button) return;
+  if (button.id === "mute") {
+    muted = !muted;
+    try { localStorage.setItem("uragiri-muted", muted ? "1" : "0"); } catch {}
+    drawMute();
+  }
+  beep(...(SOUNDS[button.id] || [660, 720]));
+}, true);
+drawMute();

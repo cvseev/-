@@ -67,3 +67,13 @@ button.sub, #rank summary { background:#6a5acd; }
 .ab button.on { border-color:#ffd23f; box-shadow:0 0 0 3px #ffd23f; }
 .ab:has(.on) button:not(.on) { opacity:.45; }
 button.link { color:#c9c4da; }
+/* なめらかな動き */
+button, summary { -webkit-tap-highlight-color:transparent; touch-action:manipulation; transition:transform .12s ease, opacity .25s ease, background-color .25s ease, box-shadow .2s ease; }
+button:not(:disabled):active, summary:active { transform:scale(.96); }
+input, select { transition:border-color .2s; }
+#home, #lobby, #choice, #result, #again, #clock { animation:fade .35s ease-out; }
+#banner { animation:appear .25s ease-out; }
+#rank[open] ul, #rank[open] #sort { animation:fade .3s ease-out; }
+@keyframes fade { from { opacity:0; transform:translateY(8px); } }
+@keyframes appear { from { opacity:0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before { animation:none !important; transition:none !important; } }
