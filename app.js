@@ -305,8 +305,8 @@ document.addEventListener("click", (e) => {
     try { localStorage.setItem("uragiri-muted", muted ? "1" : "0"); } catch {}
     drawMute();
   }
-  // 順位表を開く時だけ「シュッ」（クリック時点ではまだ閉じている）
-  if (button.id === "rankLabel" && !$("rank").open) { swish(); return; }
+  // 順位表の開閉は「シュッ」
+  if (button.id === "rankLabel") { swish(); return; }
   beep(...(SOUNDS[button.id] || [660, 720]));
 }, true);
 drawMute();
