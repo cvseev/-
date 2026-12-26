@@ -82,7 +82,7 @@ function drawClock() {
   $("banner").hidden = !intro;
   if (intro) {
     $("bannerSub").textContent = s.phase === "finished" ? "全ラウンド終了"
-      : s.round === s.total ? "🔥 最終ラウンド（点数2倍）" : `第${s.round}ラウンド`;
+      : s.total > 1 && s.round === s.total ? "🔥 最終ラウンド（点数2倍）" : `第${s.round}ラウンド`;
     $("bannerTitle").textContent = { talk: "宣言フェーズ", vote: "投票フェーズ", result: "開票フェーズ", finished: "最終結果" }[s.phase];
   }
   $("clock").hidden = !s.deadline;
@@ -193,7 +193,7 @@ function render(s) {
   drawClock();
   $("home").hidden = true; $("game").hidden = false;
   $("roomCode").textContent = session.code;
-  const roundName = s.round === s.total ? "🔥最終R（2倍）" : `第${s.round}/${s.total}R `;
+  const roundName = s.total > 1 && s.round === s.total ? "🔥最終R（2倍）" : `第${s.round}/${s.total}R `;
   $("status").textContent = {
     lobby: `参加者 ${s.players.length}/20`,
     talk: `${roundName}宣言フェーズ`,

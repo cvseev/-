@@ -75,7 +75,7 @@ begin
                   when vote = declared then 50
                   when t * 2 <= a + b then 75
                   else -100 end)
-        end * (case when r.round >= r.total_rounds then 2 else 1 end) as delta  -- 最終ラウンドは2倍
+        end * (case when r.total_rounds > 1 and r.round >= r.total_rounds then 2 else 1 end) as delta  -- 最終ラウンドは2倍
       from players where room_code = p_code
     ), u as (
       update players pl set coins = greatest(0, least(5000, d.coins + d.delta))
