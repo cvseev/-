@@ -152,8 +152,8 @@ function renderPromise(s) {
   $("promise").hidden = !pr || !["talk", "vote"].includes(s.phase) || (s.phase === "vote" && !pr.list.length);
   if (!pr) return;
   $("promises").replaceChildren(...pr.list.map((x) => el("li", `${x.from} 🤝 ${x.to}：2人で${LABEL[x.choice]}`)));
-  $("promiseForm").hidden = !talking || pr.used;
-  $("promiseNote").textContent = !talking ? "" : pr.used ? "あなたはもう約束を使いました"
+  $("promiseForm").hidden = !talking || pr.used || s.me.is_gm;
+  $("promiseNote").textContent = !talking || s.me.is_gm ? "" : pr.used ? "あなたはもう約束を使いました"
     : pr.outgoing ? `${pr.outgoing.to}さんの返事待ち（2人で${LABEL[pr.outgoing.choice]}）` : "相手を選んで申し込もう";
   const names = s.players.map((p) => p.name).filter((n) => n !== s.me.name && !pr.taken.includes(n));
   const key = JSON.stringify(names);
@@ -167,7 +167,7 @@ function renderPromise(s) {
 
 const itemKeys = {};
 function renderItems(s) {
-  $("items").hidden = s.phase !== "vote" || !s.items;
+  $("items").hidden = s.phase !== "vote" || !s.items || s.me.is_gm;
   if ($("items").hidden) return;
   for (const [kind, label] of [["accuse", "告発する"], ["ride", "便乗する"]]) {
     const item = s.items[kind], select = $(`${kind}Target`), button = $(kind);
@@ -266,12 +266,14 @@ function render(s) {
   $("roomCode").textContent = session.code;
   const roundName = s.total > 1 && s.round === s.total ? "🔥最終R（2倍）" : `第${s.round}/${s.total}R `;
   $("status").textContent = {
-    lobby: `参加者 ${s.players.length}/20`,
+    lobby: `プレイヤー ${s.players.length}/20`,
     talk: `${roundName}宣言フェーズ`,
     vote: `${roundName}選択フェーズ`,
     result: `${roundName}開票フェーズ`,
     finished: "最終結果",
   }[s.phase];
+  $("gmLine").textContent = s.gm ? `🎩 ゲームマスター：${s.gm}${s.me.is_gm ? "（あなた）" : ""}` : "";
+  for (const node of [$("choiceLabel"), $("a").parentElement]) node.hidden = s.me.is_gm;
   $("lobby").hidden = s.phase !== "lobby";
   $("start").hidden = $("roundsLabel").hidden = !s.me.is_host;
   $("start").disabled = s.players.length < 2;

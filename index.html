@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>裏切りの多数決 ONLINE</title>
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 <body>
 <main>
@@ -13,11 +13,11 @@
 
 <section id="home">
   <label>なまえ（12文字まで）<input id="name" maxlength="12" autocomplete="off"></label>
-  <button id="create">部屋を作る</button>
+  <button id="create">部屋を作る（ゲームマスター）</button>
   <label>部屋コード<input id="code" maxlength="5" autocomplete="off" autocapitalize="characters"></label>
   <button id="join" class="sub">参加する</button>
   <details class="rules"><summary>ルール（図解）</summary>
-    <p>2〜20人・1〜10ラウンド（ホストが選ぶ）・最初は300コイン</p>
+    <p>部屋を作った人はゲームマスター（進行役でプレイはしない）<br>プレイヤー2〜20人・1〜10ラウンド（ホストが選ぶ）・最初は300コイン</p>
     <h3>① 1ラウンドの流れ</h3>
     <ol class="steps">
       <li><span>💬</span><b>相談・宣言</b><small>60秒／ウソOK</small></li>
@@ -59,6 +59,7 @@
 <section id="game" hidden>
   <div class="bar"><b>部屋 <span id="roomCode"></span></b><span id="status"></span></div>
   <div id="clock" hidden><b id="seconds"></b><span>秒</span><div class="track"><div id="progress"></div></div></div>
+  <p id="gmLine"></p>
   <div id="lobby">
     <button id="invite" class="sub">招待リンクをコピー</button>
     <label id="roundsLabel">ラウンド数
@@ -70,7 +71,7 @@
     <div id="incoming"></div>
     <p id="choiceLabel"></p>
     <div class="ab"><button id="a">協力</button><button id="b">裏切り</button></div>
-    <button id="skip" class="sub">相談を終えて投票へ</button>
+    <button id="skip" class="sub">相談を終えて選択へ</button>
   </div>
   <div id="result"></div>
   <button id="again">同じメンバーでもう一度</button>
@@ -106,7 +107,7 @@
 <button id="mute" class="link"></button>
 </main>
 <div id="banner" hidden><small id="bannerSub"></small><b id="bannerTitle"></b></div>
-<script src="config.js?v=14"></script>
-<script src="app.js?v=14"></script>
+<script src="config.js?v=15"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>
