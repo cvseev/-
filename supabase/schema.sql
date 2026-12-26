@@ -66,15 +66,15 @@ begin
       into a, b, t from players where room_code = p_code;
     with d as (
       select id, name, declared, vote, coins,
-        case when vote is null then -50 else
-          -- A=協力 B=裏切り: 全員協力 +200 / 裏切りが半数以下なら裏切り +300・協力 -50 / 半数超は全員 -100
-          (case when b = 0 then 200
-                when b * 2 <= a + b then (case when vote = 'B' then 300 else -50 end)
-                else -100 end)
+        case when vote is null then -10 else
+          -- A=協力 B=裏切り: 全員協力 +30 / 裏切りが半数以下なら裏切り +50・協力 -10 / 半数超は全員 -20
+          (case when b = 0 then 30
+                when b * 2 <= a + b then (case when vote = 'B' then 50 else -10 end)
+                else -20 end)
           + (case when declared is null then 0
-                  when vote = declared then 50
-                  when t * 2 <= a + b then 75
-                  else -100 end)
+                  when vote = declared then 10
+                  when t * 2 <= a + b then 15
+                  else -20 end)
         end * (case when r.total_rounds > 1 and r.round >= r.total_rounds then 2 else 1 end) as delta  -- 最終ラウンドは2倍
       from players where room_code = p_code
     ), u as (
@@ -93,8 +93,8 @@ begin
     else
       with x as (select id, rank() over (order by coins desc) as rk from players where room_code = p_code)
       update players pl set rank = x.rk,
-        bonus = case x.rk when 1 then 300 when 2 then 200 when 3 then 100 else 50 end,
-        final = least(5000, pl.coins + case x.rk when 1 then 300 when 2 then 200 when 3 then 100 else 50 end)
+        bonus = case x.rk when 1 then 300 when 2 then 200 when 3 then 100 else 0 end,
+        final = least(5000, pl.coins + case x.rk when 1 then 300 when 2 then 200 when 3 then 100 else 0 end)
       from x where pl.id = x.id;
       update rooms set phase = 'finished', deadline = null where code = p_code;
     end if;

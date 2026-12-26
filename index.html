@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>裏切りの多数決 ONLINE</title>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <main>
@@ -26,18 +26,18 @@
     </ol>
     <h3>② 投票の点数</h3>
     <p class="legend"><i class="A"></i>協力　<i class="B"></i>裏切り</p>
-    <div class="case"><b>全員が協力</b><div class="dots"><i class="A"></i><i class="A"></i><i class="A"></i><i class="A"></i><i class="A"></i></div><div class="pay"><span class="A">全員 +200</span></div></div>
-    <div class="case"><b>裏切りが半数以下</b><div class="dots"><i class="A"></i><i class="A"></i><i class="A"></i><i class="B"></i><i class="B"></i></div><div class="pay"><span class="B">裏切り +300</span><span class="A">協力 −50</span></div></div>
-    <div class="case"><b>裏切りが半数超</b><div class="dots"><i class="A"></i><i class="A"></i><i class="B"></i><i class="B"></i><i class="B"></i></div><div class="pay"><span class="none">全員 −100</span></div></div>
+    <div class="case"><b>全員が協力</b><div class="dots"><i class="A"></i><i class="A"></i><i class="A"></i><i class="A"></i><i class="A"></i></div><div class="pay"><span class="A">全員 +30</span></div></div>
+    <div class="case"><b>裏切りが半数以下</b><div class="dots"><i class="A"></i><i class="A"></i><i class="A"></i><i class="B"></i><i class="B"></i></div><div class="pay"><span class="B">裏切り +50</span><span class="A">協力 −10</span></div></div>
+    <div class="case"><b>裏切りが半数超</b><div class="dots"><i class="A"></i><i class="A"></i><i class="B"></i><i class="B"></i><i class="B"></i></div><div class="pay"><span class="none">全員 −20</span></div></div>
     <h3>③ 宣言のボーナス（②に足す）</h3>
-    <div class="move"><span class="tag2 A">宣言 協力</span>➜<span class="tag2 A">投票 協力</span><b>+50</b><small>宣言どおり</small></div>
-    <div class="move"><span class="tag2 B">宣言 裏切り</span>➜<span class="tag2 B">投票 裏切り</span><b>+50</b><small>宣言どおり</small></div>
-    <div class="move"><span class="tag2 A">宣言 協力</span>➜<span class="tag2 B">投票 裏切り</span><b>+75</b><small>寝返り：寝返った人が半数以下（逆向きも同じ）</small></div>
-    <div class="move"><span class="tag2 A">宣言 協力</span>➜<span class="tag2 B">投票 裏切り</span><b>−100</b><small>寝返り：寝返った人が半数超</small></div>
-    <p>投票しないと −50（人数の判定には含めない）</p>
+    <div class="move"><span class="tag2 A">宣言 協力</span>➜<span class="tag2 A">投票 協力</span><b>+10</b><small>宣言どおり</small></div>
+    <div class="move"><span class="tag2 B">宣言 裏切り</span>➜<span class="tag2 B">投票 裏切り</span><b>+10</b><small>宣言どおり</small></div>
+    <div class="move"><span class="tag2 A">宣言 協力</span>➜<span class="tag2 B">投票 裏切り</span><b>+15</b><small>寝返り：寝返った人が半数以下（逆向きも同じ）</small></div>
+    <div class="move"><span class="tag2 A">宣言 協力</span>➜<span class="tag2 B">投票 裏切り</span><b>−20</b><small>寝返り：寝返った人が半数超</small></div>
+    <p>投票しないと −10（人数の判定には含めない）</p>
     <p>🔥 <b>最終ラウンドは、増える点も減る点も2倍！</b>（1ラウンドだけの場合は2倍なし）</p>
-    <h3>④ 最後に順位ボーナス</h3>
-    <div class="ranks"><span>🥇<b>+300</b></span><span>🥈<b>+200</b></span><span>🥉<b>+100</b></span><span>4位〜<b>+50</b></span></div>
+    <h3>④ 最後に順位ボーナス（3位まで）</h3>
+    <div class="ranks"><span>🥇<b>+300</b></span><span>🥈<b>+200</b></span><span>🥉<b>+100</b></span></div>
     <p><small>コインは0〜5,000</small></p>
   </details>
 </section>
@@ -73,7 +73,7 @@
 <button id="mute" class="link"></button>
 </main>
 <div id="banner" hidden><small id="bannerSub"></small><b id="bannerTitle"></b></div>
-<script src="config.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="config.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
