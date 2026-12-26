@@ -310,6 +310,15 @@ begin
   delete from players where id = p.id and exists (select 1 from rooms where code = p_code and phase = 'lobby');
 end $$;
 
+create or replace function public.kick_player(p_code text, p_token uuid, p_name text) returns void
+language plpgsql security definer set search_path = public as $$
+declare p players := _me(p_code, p_token);
+begin
+  if not p.is_gm then raise exception 'ゲームマスターだけが退出させられます'; end if;
+  delete from players where room_code = p_code and name = p_name and not is_gm;
+  perform _advance(p_code);
+end $$;
+
 create or replace function public.get_state(p_code text, p_token uuid) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare p players := _me(p_code, p_token); r rooms;
@@ -359,7 +368,8 @@ grant execute on function
   public.skip_talk(text, uuid), public.choose(text, uuid, text), public.send_message(text, uuid, text),
   public.play_again(text, uuid), public.leave_room(text, uuid),
   public.propose_promise(text, uuid, text, text), public.answer_promise(text, uuid, bigint, boolean),
-  public.use_item(text, uuid, text, text), public.get_state(text, uuid)
+  public.use_item(text, uuid, text, text),
+  public.kick_player(text, uuid, text), public.get_state(text, uuid)
 to anon, authenticated;
 
 notify pgrst, 'reload schema';

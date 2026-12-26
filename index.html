@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>裏切りの多数決 ONLINE</title>
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <main>
@@ -17,42 +17,62 @@
   <label>部屋コード<input id="code" maxlength="5" autocomplete="off" autocapitalize="characters"></label>
   <button id="join" class="sub">参加する</button>
   <details class="rules"><summary>ルール（図解）</summary>
-    <p>部屋を作った人はゲームマスター（進行役でプレイはしない）<br>プレイヤー2〜20人・1〜10ラウンド（ホストが選ぶ）・最初は300コイン</p>
-    <h3>① 1ラウンドの流れ</h3>
+    <div class="key">
+      <p class="keyTitle">まずはこの3つ！</p>
+      <ol>
+        <li><b>宣言はウソでもOK</b></li>
+        <li><b>裏切りは少数なら得</b><br>多すぎると全員が損</li>
+        <li><b>最後にコインが一番多い人が勝ち</b></li>
+      </ol>
+    </div>
+    <h3>1ラウンドの流れ</h3>
     <ol class="steps">
-      <li><span>💬</span><b>相談・宣言</b><small>60秒／ウソOK</small></li>
-      <li><span>🤫</span><b>秘密の選択</b><small>30秒</small></li>
+      <li><span>💬</span><b>宣言</b><small>60秒</small></li>
+      <li><span>🤫</span><b>選択</b><small>30秒</small></li>
       <li><span>📣</span><b>開票</b><small>1人ずつ</small></li>
     </ol>
-    <h3>② 投票の点数</h3>
+    <h3>基本の点数</h3>
     <p class="legend"><i class="A"></i>協力　<i class="B"></i>裏切り</p>
     <div class="case"><b>全員が協力</b><div class="dots"><i class="A"></i><i class="A"></i><i class="A"></i><i class="A"></i><i class="A"></i></div><div class="pay"><span class="A">全員 +20</span></div></div>
     <div class="case"><b>裏切りが半数以下</b><div class="dots"><i class="A"></i><i class="A"></i><i class="A"></i><i class="B"></i><i class="B"></i></div><div class="pay"><span class="B">裏切り +30</span><span class="A">協力 −20</span></div></div>
     <div class="case"><b>裏切りが半数超</b><div class="dots"><i class="A"></i><i class="A"></i><i class="B"></i><i class="B"></i><i class="B"></i></div><div class="pay"><span class="none">全員 −50</span></div></div>
-    <h3>③ 宣言のボーナス（②に足す）</h3>
-    <div class="move"><span class="tag2 A">宣言 協力</span>➜<span class="tag2 A">投票 協力</span><b>+5</b><small>宣言どおり</small></div>
-    <div class="move"><span class="tag2 B">宣言 裏切り</span>➜<span class="tag2 B">投票 裏切り</span><b>+5</b><small>宣言どおり</small></div>
-    <div class="move"><span class="tag2 A">宣言 協力</span>➜<span class="tag2 B">投票 裏切り</span><b>+10</b><small>寝返り：寝返った人が半数以下（逆向きも同じ）</small></div>
-    <div class="move"><span class="tag2 A">宣言 協力</span>➜<span class="tag2 B">投票 裏切り</span><b>−20</b><small>寝返り：寝返った人が半数超</small></div>
-    <p>投票しないと −20（人数の判定には含めない）</p>
-    <p>🔥 <b>最終ラウンドは、増える点も減る点も2倍！</b>（1ラウンドだけの場合は2倍なし）</p>
-    <p><b>⚠️ 約束・告発・便乗は、1ラウンドに1つまで</b></p>
-    <h3>🤝 約束（1ゲーム1回）</h3>
-    <p>宣言フェーズで相手に申し込み、OKされると成立（全員に公開）。点数は②③に足す</p>
-    <div class="case"><b>2人とも守った</b><div class="pay"><span class="A">両方 +15</span></div></div>
-    <div class="case"><b>1人が破った</b><div class="pay"><span class="B">破った人 +20</span><span class="none">守った人 −20</span></div></div>
-    <div class="case"><b>2人とも破った</b><div class="pay"><span class="none">両方 −30</span></div></div>
-    <p><small>どちらかが未投票なら無効。最終ラウンドは2倍</small></p>
-    <h3>🔎 告発（1ゲーム1回）</h3>
-    <p>選択フェーズで「この人は寝返る」と指名（宣言した人だけ）</p>
-    <div class="case"><b>当たり（寝返った）</b><div class="pay"><span class="A">自分 +20</span><span class="B">相手 −20</span></div></div>
-    <div class="case"><b>外れ（宣言どおり）</b><div class="pay"><span class="B">自分 −20</span><span class="A">相手 +10</span></div></div>
-    <h3>🚣 便乗（1ゲーム1回）</h3>
-    <p>選択フェーズで1人を指名。その人の<b>②投票の点数</b>を自分ももらう（減点も）</p>
-    <p><small>告発・便乗は開票まで秘密。投票しない人がいれば無効で、権利は戻る。最終ラウンドは2倍</small></p>
-    <h3>④ 最後に順位ボーナス（3位まで）</h3>
-    <div class="ranks"><span>🥇<b>+300</b></span><span>🥈<b>+200</b></span><span>🥉<b>+100</b></span></div>
-    <p><small>コインは0〜5,000</small></p>
+    <p class="warn">🔥 最終ラウンドは、増える点も減る点も2倍！<br><small>（1ラウンドだけの場合は2倍なし）</small></p>
+    <details class="more"><summary>📝 宣言のボーナス</summary>
+      <table>
+        <tr><td>宣言どおりに選ぶ</td><th>+5</th></tr>
+        <tr><td>寝返り（宣言と違う）<br><small>寝返った人が半数以下</small></td><th>+10</th></tr>
+        <tr><td>寝返り<br><small>寝返った人が半数超</small></td><th>−20</th></tr>
+        <tr><td>選ばなかった<br><small>基本の点数の代わり</small></td><th>−20</th></tr>
+      </table>
+    </details>
+    <details class="more"><summary>🎯 権利（約束・告発・便乗）</summary>
+      <p class="warn">各1ゲーム1回・1ラウンドに1つまで</p>
+      <h4>🤝 約束（宣言フェーズ）</h4>
+      <p>相手がOKすると成立し、全員に公開</p>
+      <table>
+        <tr><td>2人とも守った</td><th>両方 +15</th></tr>
+        <tr><td>1人が破った</td><th>破った人 +20<br>守った人 −20</th></tr>
+        <tr><td>2人とも破った</td><th>両方 −30</th></tr>
+      </table>
+      <h4>🔎 告発（選択フェーズ）</h4>
+      <p>宣言した人を「寝返る」と指名</p>
+      <table>
+        <tr><td>当たり</td><th>自分 +20<br>相手 −20</th></tr>
+        <tr><td>外れ</td><th>自分 −20<br>相手 +10</th></tr>
+      </table>
+      <h4>🚣 便乗（選択フェーズ）</h4>
+      <p>指名した人の<b>基本の点数</b>を自分ももらう（減点も）</p>
+      <p><small>告発・便乗は開票まで秘密。関係する人が選ばなければ無効で、権利は戻る</small></p>
+    </details>
+    <details class="more"><summary>🏆 人数・順位ボーナス・GM</summary>
+      <table>
+        <tr><td>プレイヤー</td><th>2〜20人</th></tr>
+        <tr><td>ラウンド数</td><th>1〜10</th></tr>
+        <tr><td>最初のコイン</td><th>300（0〜5,000）</th></tr>
+        <tr><td>順位ボーナス</td><th>🥇+300 🥈+200 🥉+100</th></tr>
+      </table>
+      <p>部屋を作った人はゲームマスター（GM）。進行役でプレイはせず、参加者を退出させられる</p>
+    </details>
   </details>
 </section>
 
@@ -107,7 +127,7 @@
 <button id="mute" class="link"></button>
 </main>
 <div id="banner" hidden><small id="bannerSub"></small><b id="bannerTitle"></b></div>
-<script src="config.js?v=15"></script>
-<script src="app.js?v=15"></script>
+<script src="config.js?v=16"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>

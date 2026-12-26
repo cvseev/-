@@ -58,7 +58,7 @@ async function poll() {
   if (!session) return;
   try { await refresh(); showErrorIfNetwork(false); }
   catch (e) {
-    if (e.message.startsWith("部屋が見つからない")) { leave(); showError(e.message); return; }
+    if (e.message.startsWith("部屋が見つからない")) { leave(); showError("部屋から退出しました（退出させられたか、部屋がなくなりました）"); return; }
     showErrorIfNetwork(true, e.message);
   }
   clearTimeout(timer);
@@ -106,6 +106,7 @@ function el(tag, text, cls) {
   return node;
 }
 
+let playersKey = "";
 function renderPlayers(s) {
   const count = (v) => s.players.filter((p) => p.declared === v).length;
   $("rankLabel").textContent = `順位表（${s.players.length}人）`
@@ -121,6 +122,9 @@ function renderPlayers(s) {
   const before = new Map(hidden.map((x) => [x.name, x.before ?? undefined]));
   const players = s.players.map((p) => ({ ...p, coins: before.get(p.name) ?? p.coins }));
   const list = byCoins && s.phase !== "finished" ? players.sort((x, y) => y.coins - x.coins) : players;
+  const key = JSON.stringify([list, s.phase, s.me.is_gm, session.code]);
+  if (key === playersKey) return;
+  playersKey = key;
   $("players").replaceChildren(...list.map((p) => {
     const li = el("li", "", p.online ? "" : "off");
     let tag = "";
@@ -130,6 +134,11 @@ function renderPlayers(s) {
     const coins = s.phase === "finished"
       ? `${p.rank}位 ${p.final}コイン（ボーナス+${p.bonus}）` : `${p.coins}コイン`;
     li.append(el("span", `${p.name}${mark}`), el("span", tag, "tag"), el("b", coins));
+    if (s.me.is_gm) {
+      const kick = el("button", "退出", "kick");
+      kick.onclick = () => { if (confirm(`${p.name}さんを退出させますか？`)) act("kick_player", { p_name: p.name }); };
+      li.append(kick);
+    }
     return li;
   }));
 }
