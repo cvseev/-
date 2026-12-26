@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>裏切りの多数決 ONLINE</title>
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
 <main>
@@ -39,10 +39,10 @@
     <p class="warn">🔥 最終ラウンドは、増える点も減る点も2倍！<br><small>（1ラウンドだけの場合は2倍なし）</small></p>
     <details class="more"><summary>📝 宣言のボーナス</summary>
       <table>
-        <tr><td>宣言どおりに選ぶ</td><th>+5</th></tr>
-        <tr><td>寝返り（宣言と違う）<br><small>寝返った人が半数以下</small></td><th>+10</th></tr>
-        <tr><td>寝返り<br><small>寝返った人が半数超</small></td><th>−20</th></tr>
-        <tr><td>選ばなかった<br><small>基本の点数の代わり</small></td><th>−20</th></tr>
+        <tr><td>宣言どおりに選ぶ</td><th><span class="up">+5</span></th></tr>
+        <tr><td>寝返り（宣言と違う）<br><small>寝返った人が半数以下</small></td><th><span class="up">+10</span></th></tr>
+        <tr><td>寝返り<br><small>寝返った人が半数超</small></td><th><span class="down">−20</span></th></tr>
+        <tr><td>選ばなかった<br><small>基本の点数の代わり</small></td><th><span class="down">−20</span></th></tr>
       </table>
     </details>
     <details class="more"><summary>🎯 権利（約束・告発・便乗）</summary>
@@ -50,15 +50,15 @@
       <h4>🤝 約束（宣言フェーズ）</h4>
       <p>相手がOKすると成立し、全員に公開</p>
       <table>
-        <tr><td>2人とも守った</td><th>両方 +15</th></tr>
-        <tr><td>1人が破った</td><th>破った人 +20<br>守った人 −20</th></tr>
-        <tr><td>2人とも破った</td><th>両方 −30</th></tr>
+        <tr><td>2人とも守った</td><th><span class="up">両方 +15</span></th></tr>
+        <tr><td>1人が破った</td><th><span class="up">破った人 +20</span><br><span class="down">守った人 −20</span></th></tr>
+        <tr><td>2人とも破った</td><th><span class="down">両方 −30</span></th></tr>
       </table>
       <h4>🔎 告発（選択フェーズ）</h4>
       <p>宣言した人を「寝返る」と指名</p>
       <table>
-        <tr><td>当たり</td><th>自分 +20<br>相手 −20</th></tr>
-        <tr><td>外れ</td><th>自分 −20<br>相手 +10</th></tr>
+        <tr><td>当たり</td><th><span class="up">自分 +20</span><br><span class="down">相手 −20</span></th></tr>
+        <tr><td>外れ</td><th><span class="down">自分 −20</span><br><span class="up">相手 +10</span></th></tr>
       </table>
       <h4>🚣 便乗（選択フェーズ）</h4>
       <p>指名した人の<b>基本の点数</b>を自分ももらう（減点も）</p>
@@ -127,7 +127,7 @@
 <button id="mute" class="link"></button>
 </main>
 <div id="banner" hidden><small id="bannerSub"></small><b id="bannerTitle"></b></div>
-<script src="config.js?v=16"></script>
-<script src="app.js?v=16"></script>
+<script src="config.js?v=17"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>
