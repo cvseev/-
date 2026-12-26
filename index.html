@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>裏切りの多数決 ONLINE</title>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <main>
@@ -17,7 +17,7 @@
   <label>部屋コード<input id="code" maxlength="5" autocomplete="off" autocapitalize="characters"></label>
   <button id="join" class="sub">参加する</button>
   <details class="rules"><summary>ルール（図解）</summary>
-    <p>2〜20人・5か10ラウンド（ホストが選ぶ）・最初は500コイン</p>
+    <p>2〜20人・1〜10ラウンド（ホストが選ぶ）・最初は500コイン</p>
     <h3>① 1ラウンドの流れ</h3>
     <ol class="steps">
       <li><span>💬</span><b>相談・宣言</b><small>60秒／ウソOK</small></li>
@@ -48,7 +48,7 @@
   <div id="lobby">
     <button id="invite" class="sub">招待リンクをコピー</button>
     <label id="roundsLabel">ラウンド数
-      <select id="rounds"><option value="5">5ラウンド（短め）</option><option value="10" selected>10ラウンド</option></select>
+      <select id="rounds"><option value="1">1ラウンド</option><option value="2">2ラウンド</option><option value="3">3ラウンド</option><option value="4">4ラウンド</option><option value="5">5ラウンド</option><option value="6">6ラウンド</option><option value="7">7ラウンド</option><option value="8">8ラウンド</option><option value="9">9ラウンド</option><option value="10" selected>10ラウンド</option></select>
     </label>
     <button id="start">ゲーム開始</button>
   </div>
@@ -73,7 +73,7 @@
 <button id="mute" class="link"></button>
 </main>
 <div id="banner" hidden><small id="bannerSub"></small><b id="bannerTitle"></b></div>
-<script src="config.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="config.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

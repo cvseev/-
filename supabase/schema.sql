@@ -139,7 +139,7 @@ declare p players := _me(p_code, p_token);
 begin
   if not exists (select 1 from rooms where code = p_code and host_id = p.id and phase = 'lobby') then raise exception 'ホストだけが開始できます'; end if;
   if (select count(*) from players where room_code = p_code) < 2 then raise exception '2人以上必要です'; end if;
-  if p_rounds is null or p_rounds not in (5, 10) then raise exception 'ラウンド数は5か10です'; end if;
+  if p_rounds is null or p_rounds not between 1 and 10 then raise exception 'ラウンド数は1〜10です'; end if;
   update rooms set phase = 'talk', round = 1, total_rounds = p_rounds, deadline = now() + interval '62 seconds' where code = p_code;
 end $$;
 
