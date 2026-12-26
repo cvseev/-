@@ -134,6 +134,37 @@ function renderPlayers(s) {
   }));
 }
 
+let partnerKey = "";
+function renderPromise(s) {
+  const pr = s.promise;
+  const talking = s.phase === "talk";
+  $("incoming").replaceChildren(...(talking && pr ? pr.incoming : []).map((x) => {
+    const box = el("div", "", "panel ask");
+    const pair = el("div", "", "pair");
+    for (const [label, ok] of [["約束する", true], ["断る", false]]) {
+      const button = el("button", label, ok ? "" : "sub");
+      button.onclick = () => act("answer_promise", { p_id: x.id, p_accept: ok });
+      pair.append(button);
+    }
+    box.append(el("b", `🤝 ${x.from}さんから「2人で${LABEL[x.choice]}」の約束`), pair);
+    return box;
+  }));
+  $("promise").hidden = !pr || !["talk", "vote"].includes(s.phase) || (s.phase === "vote" && !pr.list.length);
+  if (!pr) return;
+  $("promises").replaceChildren(...pr.list.map((x) => el("li", `${x.from} 🤝 ${x.to}：2人で${LABEL[x.choice]}`)));
+  $("promiseForm").hidden = !talking || pr.used;
+  $("promiseNote").textContent = !talking ? "" : pr.used ? "あなたはもう約束を使いました"
+    : pr.outgoing ? `${pr.outgoing.to}さんの返事待ち（2人で${LABEL[pr.outgoing.choice]}）` : "相手を選んで申し込もう";
+  const names = s.players.map((p) => p.name).filter((n) => n !== s.me.name && !pr.taken.includes(n));
+  const key = JSON.stringify(names);
+  if (key !== partnerKey) { // 選んでいる最中に作り直さない
+    partnerKey = key;
+    const chosen = $("partner").value;
+    $("partner").replaceChildren(...names.map((n) => new Option(n, n)));
+    if (names.includes(chosen)) $("partner").value = chosen;
+  }
+}
+
 // 開票：1人ずつ公開する。サーバーの残り時間を基準にするので全員の画面がほぼ揃う
 const FIRST = 1000, STEP = 2000;
 let reveal = null;
@@ -185,6 +216,11 @@ function card(row) {
   };
   flow.append(chip("宣言", row.declared, ""), el("span", "➜", "arrow"), chip("投票", row.vote, "late"));
   li.append(top, flow);
+  if (row.promise) {
+    const x = row.promise, line = el("div", `🤝 ${x.partner}と「2人で${LABEL[x.choice]}」→ ${x.kept ? "守った" : "破った！"} `, x.kept ? "pline" : "pline broke");
+    line.append(el("b", `${x.pts > 0 ? "+" : ""}${x.pts}`, "delta"));
+    li.append(line);
+  }
   return li;
 }
 
@@ -213,6 +249,7 @@ function render(s) {
   for (const [id, v] of [["a", "A"], ["b", "B"]]) $(id).classList.toggle("on", picked === v);
   $("again").hidden = !(s.phase === "finished" && s.me.is_host);
 
+  renderPromise(s);
   renderResult(s);
 
   renderPlayers(s);
@@ -228,6 +265,9 @@ function render(s) {
 }
 
 $("sort").onclick = () => { byCoins = !byCoins; render(lastState); };
+for (const [id, v] of [["promiseA", "A"], ["promiseB", "B"]]) {
+  $(id).onclick = () => act("propose_promise", { p_to: $("partner").value, p_choice: v });
+}
 $("create").onclick = () => enter("create_room", { p_name: $("name").value });
 $("join").onclick = () => enter("join_room", { p_code: $("code").value, p_name: $("name").value });
 $("start").onclick = () => act("start_game", { p_rounds: Number($("rounds").value) });

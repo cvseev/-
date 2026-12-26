@@ -77,3 +77,9 @@ input, select { transition:border-color .2s; }
 @keyframes fade { from { opacity:0; transform:translateY(8px); } }
 @keyframes appear { from { opacity:0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation:none !important; transition:none !important; } }
+.panel { margin-top:12px; padding:10px 12px; background:var(--card); border-radius:10px; }
+.panel ul { margin:4px 0; } .panel p { margin:4px 0; color:var(--mute); }
+.ask { border:2px solid #ffd23f; }
+.pair { display:flex; gap:8px; }
+#promiseA { background:#1f8a5b; } #promiseB { background:#d13c42; }
+.pline { margin-top:6px; font-size:.9rem; } .pline.broke { color:#ff8589; font-weight:bold; }

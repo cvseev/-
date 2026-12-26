@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>裏切りの多数決 ONLINE</title>
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <main>
@@ -36,6 +36,12 @@
     <div class="move"><span class="tag2 A">宣言 協力</span>➜<span class="tag2 B">投票 裏切り</span><b>−20</b><small>寝返り：寝返った人が半数超</small></div>
     <p>投票しないと −20（人数の判定には含めない）</p>
     <p>🔥 <b>最終ラウンドは、増える点も減る点も2倍！</b>（1ラウンドだけの場合は2倍なし）</p>
+    <h3>🤝 約束（1ゲーム1回）</h3>
+    <p>宣言フェーズで相手に申し込み、OKされると成立（全員に公開）。点数は②③に足す</p>
+    <div class="case"><b>2人とも守った</b><div class="pay"><span class="A">両方 +15</span></div></div>
+    <div class="case"><b>1人が破った</b><div class="pay"><span class="B">破った人 +20</span><span class="none">守った人 −20</span></div></div>
+    <div class="case"><b>2人とも破った</b><div class="pay"><span class="none">両方 −30</span></div></div>
+    <p><small>どちらかが未投票なら無効。最終ラウンドは2倍</small></p>
     <h3>④ 最後に順位ボーナス（3位まで）</h3>
     <div class="ranks"><span>🥇<b>+300</b></span><span>🥈<b>+200</b></span><span>🥉<b>+100</b></span></div>
     <p><small>コインは0〜5,000</small></p>
@@ -53,6 +59,7 @@
     <button id="start">ゲーム開始</button>
   </div>
   <div id="choice">
+    <div id="incoming"></div>
     <p id="choiceLabel"></p>
     <div class="ab"><button id="a">協力</button><button id="b">裏切り</button></div>
     <button id="skip" class="sub">相談を終えて投票へ</button>
@@ -62,6 +69,15 @@
   <div id="chat">
     <ul id="log"></ul>
     <form id="say"><input id="msg" maxlength="100" placeholder="相談する" autocomplete="off"><button>送信</button></form>
+  </div>
+  <div id="promise" class="panel">
+    <b>🤝 約束（1ゲーム1回）</b>
+    <ul id="promises"></ul>
+    <p id="promiseNote"></p>
+    <div id="promiseForm">
+      <select id="partner" aria-label="約束の相手"></select>
+      <div class="pair"><button id="promiseA">2人で協力</button><button id="promiseB">2人で裏切り</button></div>
+    </div>
   </div>
   <details id="rank" open>
     <summary id="rankLabel">順位表</summary>
@@ -73,7 +89,7 @@
 <button id="mute" class="link"></button>
 </main>
 <div id="banner" hidden><small id="bannerSub"></small><b id="bannerTitle"></b></div>
-<script src="config.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="config.js?v=12"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>

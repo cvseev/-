@@ -25,6 +25,16 @@ create table if not exists public.players (
   unique (room_code, name)
 );
 alter table public.players alter column coins set default 300;
+-- 約束（1人1ゲーム1回。成立したら全員に公開）
+create table if not exists public.promises (
+  id bigint generated always as identity primary key,
+  room_code text not null references public.rooms(code) on delete cascade,
+  round int not null,
+  from_id uuid not null references public.players(id) on delete cascade,
+  to_id uuid not null references public.players(id) on delete cascade,
+  choice text not null,
+  accepted boolean not null default false
+);
 create table if not exists public.messages (
   id bigint generated always as identity primary key,
   room_code text not null references public.rooms(code) on delete cascade,
@@ -37,7 +47,8 @@ create table if not exists public.messages (
 alter table public.rooms enable row level security;
 alter table public.players enable row level security;
 alter table public.messages enable row level security;
-revoke all on public.rooms, public.players, public.messages from anon, authenticated;
+alter table public.promises enable row level security;
+revoke all on public.rooms, public.players, public.messages, public.promises from anon, authenticated;
 
 -- 部屋をロックして、その人を返す（内部用）
 create or replace function public._me(p_code text, p_token uuid) returns public.players
@@ -58,6 +69,7 @@ declare r rooms; a int; b int; t int; res jsonb;
 begin
   select * into r from rooms where code = p_code;
   if r.phase = 'talk' and now() >= r.deadline then
+    delete from promises where room_code = p_code and not accepted;
     update rooms set phase = 'vote', deadline = now() + interval '32 seconds' where code = p_code;
   elsif r.phase = 'vote' and (now() >= r.deadline or not exists (
       select 1 from players where room_code = p_code and vote is null
@@ -65,7 +77,7 @@ begin
     select count(*) filter (where vote = 'A'), count(*) filter (where vote = 'B'),
            count(*) filter (where vote <> declared)
       into a, b, t from players where room_code = p_code;
-    with d as (
+    with base as (
       select id, name, declared, vote, coins,
         case when vote is null then -20 else
           -- A=協力 B=裏切り: 全員協力 +20 / 裏切りが半数以下なら裏切り +30・協力 -20 / 半数超は全員 -50
@@ -78,12 +90,28 @@ begin
                   else -20 end)
         end * (case when r.total_rounds > 1 and r.round >= r.total_rounds then 2 else 1 end) as delta  -- 最終ラウンドは2倍
       from players where room_code = p_code
+    ), pr as (
+      -- 約束した2人を1行ずつにする。どちらかが未投票なら約束は無効
+      select me.id, other.name as partner, x.choice, me.vote = x.choice as kept,
+        (case when me.vote = x.choice and other.vote = x.choice then 15
+              when me.vote = x.choice then -20
+              when other.vote = x.choice then 20
+              else -30 end) * (case when r.total_rounds > 1 and r.round >= r.total_rounds then 2 else 1 end) as pts
+      from promises x
+      join players me on me.id in (x.from_id, x.to_id)
+      join players other on other.id in (x.from_id, x.to_id) and other.id <> me.id
+      where x.room_code = p_code and x.round = r.round and x.accepted
+        and me.vote is not null and other.vote is not null
+    ), d as (
+      select base.id, name, declared, vote, coins, delta + coalesce(pr.pts, 0) as delta,
+        case when pr.id is not null then jsonb_build_object('partner', pr.partner, 'choice', pr.choice, 'kept', pr.kept, 'pts', pr.pts) end as promise
+      from base left join pr on pr.id = base.id
     ), u as (
       update players pl set coins = greatest(0, least(5000, d.coins + d.delta))
       from d where pl.id = d.id
     )
     select jsonb_build_object('a', a, 'b', b, 'betrayers', t, 'rows', jsonb_agg(
-      jsonb_build_object('name', name, 'declared', declared, 'vote', vote, 'delta', delta, 'before', coins) order by random()),
+      jsonb_build_object('name', name, 'declared', declared, 'vote', vote, 'delta', delta, 'before', coins, 'promise', promise) order by random()),
       'duration', ceil(10 + 2 * count(*))::int)
       into res from d;
     update rooms set phase = 'result', deadline = now() + make_interval(secs => (res->>'duration')::int), last_result = res where code = p_code;
@@ -164,6 +192,37 @@ begin
   end if;
 end $$;
 
+create or replace function public.propose_promise(p_code text, p_token uuid, p_to text, p_choice text) returns void
+language plpgsql security definer set search_path = public as $$
+declare p players := _me(p_code, p_token); r rooms; other players;
+begin
+  perform _advance(p_code);
+  select * into r from rooms where code = p_code;
+  if r.phase <> 'talk' then raise exception '約束は宣言フェーズだけ申し込めます'; end if;
+  if p_choice is null or p_choice not in ('A', 'B') then raise exception '約束の内容を選んでください'; end if;
+  select * into other from players where room_code = p_code and name = p_to;
+  if other.id is null or other.id = p.id then raise exception '相手を選んでください'; end if;
+  if exists (select 1 from promises where room_code = p_code and accepted and p.id in (from_id, to_id)) then raise exception '約束は1ゲームに1回です'; end if;
+  if exists (select 1 from promises where room_code = p_code and accepted and other.id in (from_id, to_id)) then raise exception 'その人はもう約束を使いました'; end if;
+  delete from promises where room_code = p_code and from_id = p.id and not accepted;
+  insert into promises (room_code, round, from_id, to_id, choice) values (p_code, r.round, p.id, other.id, p_choice);
+end $$;
+
+create or replace function public.answer_promise(p_code text, p_token uuid, p_id bigint, p_accept boolean) returns void
+language plpgsql security definer set search_path = public as $$
+declare p players := _me(p_code, p_token); x promises;
+begin
+  perform _advance(p_code);
+  select * into x from promises where id = p_id and room_code = p_code and to_id = p.id and not accepted;
+  if x.id is null or (select phase from rooms where code = p_code) <> 'talk' then raise exception 'この申し込みはもう無効です'; end if;
+  if not coalesce(p_accept, false) then delete from promises where id = x.id; return; end if;
+  if exists (select 1 from promises where room_code = p_code and accepted
+      and (p.id in (from_id, to_id) or x.from_id in (from_id, to_id))) then raise exception '約束は1ゲームに1回です'; end if;
+  update promises set accepted = true where id = x.id;
+  delete from promises where room_code = p_code and not accepted
+    and (from_id in (p.id, x.from_id) or to_id in (p.id, x.from_id));
+end $$;
+
 create or replace function public.send_message(p_code text, p_token uuid, p_body text) returns void
 language plpgsql security definer set search_path = public as $$
 declare p players := _me(p_code, p_token); m text := btrim(p_body);
@@ -178,6 +237,7 @@ language plpgsql security definer set search_path = public as $$
 declare p players := _me(p_code, p_token);
 begin
   if not exists (select 1 from rooms where code = p_code and host_id = p.id and phase = 'finished') then return; end if;
+  delete from promises where room_code = p_code;
   update players set coins = 300, declared = null, vote = null, bonus = null, final = null, rank = null where room_code = p_code;
   update rooms set phase = 'lobby', round = 0, last_result = null where code = p_code;
 end $$;
@@ -208,6 +268,18 @@ begin
         'online', last_seen > now() - interval '15 seconds', 'is_host', id = r.host_id,
         'bonus', bonus, 'final', final, 'rank', rank) order by rank, joined_at)
       from players where room_code = p_code),
+    'promise', jsonb_build_object(
+      'used', exists (select 1 from promises where room_code = p_code and accepted and p.id in (from_id, to_id)),
+      'list', coalesce((select jsonb_agg(jsonb_build_object('from', f.name, 'to', t.name, 'choice', x.choice) order by x.id)
+        from promises x join players f on f.id = x.from_id join players t on t.id = x.to_id
+        where x.room_code = p_code and x.accepted and x.round = r.round), '[]'::jsonb),
+      'incoming', coalesce((select jsonb_agg(jsonb_build_object('id', x.id, 'from', f.name, 'choice', x.choice) order by x.id)
+        from promises x join players f on f.id = x.from_id
+        where x.room_code = p_code and x.to_id = p.id and not x.accepted), '[]'::jsonb),
+      'outgoing', (select jsonb_build_object('to', t.name, 'choice', x.choice) from promises x join players t on t.id = x.to_id
+        where x.room_code = p_code and x.from_id = p.id and not x.accepted),
+      'taken', coalesce((select jsonb_agg(pl.name) from players pl where pl.room_code = p_code and exists (
+        select 1 from promises x where x.room_code = p_code and x.accepted and pl.id in (x.from_id, x.to_id))), '[]'::jsonb)),
     'result', case when r.phase in ('result', 'finished') then r.last_result end,
     'messages', coalesce((select jsonb_agg(jsonb_build_object('name', name, 'body', body) order by id)
       from (select * from messages where room_code = p_code order by id desc limit 30) m), '[]'::jsonb));
@@ -217,7 +289,8 @@ revoke execute on function public._me(text, uuid), public._advance(text) from pu
 grant execute on function
   public.create_room(text), public.join_room(text, text), public.start_game(text, uuid, int),
   public.skip_talk(text, uuid), public.choose(text, uuid, text), public.send_message(text, uuid, text),
-  public.play_again(text, uuid), public.leave_room(text, uuid), public.get_state(text, uuid)
+  public.play_again(text, uuid), public.leave_room(text, uuid),
+  public.propose_promise(text, uuid, text, text), public.answer_promise(text, uuid, bigint, boolean), public.get_state(text, uuid)
 to anon, authenticated;
 
 notify pgrst, 'reload schema';
