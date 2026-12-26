@@ -37,15 +37,21 @@ async function enter(name, args) {
   } catch (e) { showError(e.message); }
 }
 function leave() {
-  session = null; clearTimeout(timer);
+  session = null; lastState = null; shownPhase = ""; clearTimeout(timer);
   try { sessionStorage.removeItem("uragiri"); } catch {}
   $("home").hidden = false; $("game").hidden = true;
 }
 
+// 通信の往復の中間を基準に締切を端末の時計へ換算し、全員の残り秒数をそろえる
+let sent = 0, applied = 0;
+const TIMED = ["talk", "vote", "result"];
 async function refresh() {
-  const current = session;
+  const current = session, seq = ++sent, t0 = Date.now();
   const state = await rpc("get_state", auth());
-  if (session === current) render(state);
+  if (session !== current || seq < applied) return; // 追い越された古い応答は捨てる
+  applied = seq;
+  state.deadline = TIMED.includes(state.phase) ? (t0 + Date.now()) / 2 + state.seconds_left * 1000 : null;
+  render(state);
 }
 async function poll() {
   clearTimeout(timer);
@@ -56,8 +62,37 @@ async function poll() {
     showErrorIfNetwork(true, e.message);
   }
   clearTimeout(timer);
-  if (session) timer = setTimeout(poll, 1500);
+  // 締切の直後に取りに行き、画面が切り替わるタイミングをそろえる
+  const wait = lastState?.deadline ? Math.min(1000, Math.max(250, lastState.deadline - Date.now() + 100)) : 1000;
+  if (session) timer = setTimeout(poll, wait);
 }
+
+const INTRO = 2; // フェーズ名を表示する秒数
+let finishedAt = 0, shownPhase = "";
+function drawClock() {
+  const s = session && lastState;
+  if (!s) { $("clock").hidden = $("banner").hidden = true; return; }
+  if (s.phase !== shownPhase) {
+    if (s.phase === "finished" && shownPhase) finishedAt = Date.now() + INTRO * 1000;
+    shownPhase = s.phase;
+  }
+  const limit = { talk: 60, vote: 30, result: (s.result?.duration || 12) - INTRO }[s.phase];
+  const left = s.deadline ? Math.max(0, (s.deadline - Date.now()) / 1000) : 0;
+  const intro = (s.deadline && left > limit) || (s.phase === "finished" && Date.now() < finishedAt);
+  $("banner").hidden = !intro;
+  if (intro) {
+    $("bannerSub").textContent = s.phase === "finished" ? "全ラウンド終了"
+      : s.round === s.total ? "🔥 最終ラウンド（点数2倍）" : `第${s.round}ラウンド`;
+    $("bannerTitle").textContent = { talk: "宣言フェーズ", vote: "投票フェーズ", result: "開票フェーズ", finished: "最終結果" }[s.phase];
+  }
+  $("clock").hidden = !s.deadline;
+  if (!s.deadline) return;
+  const shown = Math.min(limit, left);
+  $("seconds").textContent = Math.ceil(shown);
+  $("progress").style.width = `${(shown / limit) * 100}%`;
+  $("clock").classList.toggle("urgent", s.phase !== "result" && shown <= 10);
+}
+setInterval(drawClock, 100);
 let offline = false;
 function showErrorIfNetwork(failed, message) {
   if (failed) showError(message); else if (offline) showError();
@@ -110,7 +145,7 @@ function renderResult(s) {
   if (reveal?.key === key) return;
   clearInterval(reveal?.timer);
   const duration = r.duration || 12;
-  const elapsed = s.phase === "finished" ? Infinity : (duration - s.seconds_left) * 1000;
+  const elapsed = s.phase === "finished" ? Infinity : (duration - INTRO) * 1000 - (s.deadline - Date.now());
   reveal = { key, rows: r.rows, shown: 0, start: Date.now() - elapsed };
   const head = el("h2", ""), sub = el("p", ""), list = el("ul", "", "reveal");
   $("result").replaceChildren(head, sub, list);
@@ -155,15 +190,15 @@ function card(row) {
 
 function render(s) {
   lastState = s;
+  drawClock();
   $("home").hidden = true; $("game").hidden = false;
   $("roomCode").textContent = session.code;
-  const sec = Math.ceil(s.seconds_left || 0);
   const roundName = s.round === s.total ? "🔥最終R（2倍）" : `第${s.round}/${s.total}R `;
   $("status").textContent = {
     lobby: `参加者 ${s.players.length}/20`,
-    talk: `${roundName}相談 ${sec}秒`,
-    vote: `${roundName}秘密投票 ${sec}秒`,
-    result: `${roundName}結果 ${sec}秒`,
+    talk: `${roundName}宣言フェーズ`,
+    vote: `${roundName}投票フェーズ`,
+    result: `${roundName}開票フェーズ`,
     finished: "最終結果",
   }[s.phase];
   $("lobby").hidden = s.phase !== "lobby";

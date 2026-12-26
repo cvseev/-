@@ -57,7 +57,7 @@ declare r rooms; a int; b int; t int; res jsonb;
 begin
   select * into r from rooms where code = p_code;
   if r.phase = 'talk' and now() >= r.deadline then
-    update rooms set phase = 'vote', deadline = now() + interval '30 seconds' where code = p_code;
+    update rooms set phase = 'vote', deadline = now() + interval '32 seconds' where code = p_code;
   elsif r.phase = 'vote' and (now() >= r.deadline or not exists (
       select 1 from players where room_code = p_code and vote is null
         and last_seen > now() - interval '15 seconds')) then
@@ -83,13 +83,13 @@ begin
     )
     select jsonb_build_object('a', a, 'b', b, 'betrayers', t, 'rows', jsonb_agg(
       jsonb_build_object('name', name, 'declared', declared, 'vote', vote, 'delta', delta, 'before', coins) order by random()),
-      'duration', ceil(8 + 2 * count(*))::int)
+      'duration', ceil(10 + 2 * count(*))::int)
       into res from d;
     update rooms set phase = 'result', deadline = now() + make_interval(secs => (res->>'duration')::int), last_result = res where code = p_code;
   elsif r.phase = 'result' and now() >= r.deadline then
     if r.round < r.total_rounds then
       update players set declared = null, vote = null where room_code = p_code;
-      update rooms set phase = 'talk', round = round + 1, deadline = now() + interval '60 seconds' where code = p_code;
+      update rooms set phase = 'talk', round = round + 1, deadline = now() + interval '62 seconds' where code = p_code;
     else
       with x as (select id, rank() over (order by coins desc) as rk from players where room_code = p_code)
       update players pl set rank = x.rk,
@@ -140,7 +140,7 @@ begin
   if not exists (select 1 from rooms where code = p_code and host_id = p.id and phase = 'lobby') then raise exception 'ホストだけが開始できます'; end if;
   if (select count(*) from players where room_code = p_code) < 2 then raise exception '2人以上必要です'; end if;
   if p_rounds is null or p_rounds not in (5, 10) then raise exception 'ラウンド数は5か10です'; end if;
-  update rooms set phase = 'talk', round = 1, total_rounds = p_rounds, deadline = now() + interval '60 seconds' where code = p_code;
+  update rooms set phase = 'talk', round = 1, total_rounds = p_rounds, deadline = now() + interval '62 seconds' where code = p_code;
 end $$;
 
 create or replace function public.skip_talk(p_code text, p_token uuid) returns void

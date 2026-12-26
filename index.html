@@ -44,6 +44,7 @@
 
 <section id="game" hidden>
   <div class="bar"><b>部屋 <span id="roomCode"></span></b><span id="status"></span></div>
+  <div id="clock" hidden><b id="seconds"></b><span>秒</span><div class="track"><div id="progress"></div></div></div>
   <div id="lobby">
     <button id="invite" class="sub">招待リンクをコピー</button>
     <label id="roundsLabel">ラウンド数
@@ -70,6 +71,7 @@
   <button id="leave" class="link">退出する</button>
 </section>
 </main>
+<div id="banner" hidden><small id="bannerSub"></small><b id="bannerTitle"></b></div>
 <script src="config.js"></script>
 <script src="app.js"></script>
 </body>
