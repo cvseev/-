@@ -14,7 +14,7 @@ create table if not exists public.players (
   token uuid not null unique default gen_random_uuid(),
   room_code text not null references public.rooms(code) on delete cascade,
   name text not null,
-  coins int not null default 500,
+  coins int not null default 300,
   declared text,
   vote text,
   bonus int,
@@ -24,6 +24,7 @@ create table if not exists public.players (
   joined_at timestamptz not null default clock_timestamp(),
   unique (room_code, name)
 );
+alter table public.players alter column coins set default 300;
 create table if not exists public.messages (
   id bigint generated always as identity primary key,
   room_code text not null references public.rooms(code) on delete cascade,
@@ -177,7 +178,7 @@ language plpgsql security definer set search_path = public as $$
 declare p players := _me(p_code, p_token);
 begin
   if not exists (select 1 from rooms where code = p_code and host_id = p.id and phase = 'finished') then return; end if;
-  update players set coins = 500, declared = null, vote = null, bonus = null, final = null, rank = null where room_code = p_code;
+  update players set coins = 300, declared = null, vote = null, bonus = null, final = null, rank = null where room_code = p_code;
   update rooms set phase = 'lobby', round = 0, last_result = null where code = p_code;
 end $$;
 
