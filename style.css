@@ -61,3 +61,9 @@ select { width:100%; padding:12px; font-size:16px; border-radius:8px; border:1px
 #banner { position:fixed; inset:0; z-index:10; display:flex; flex-direction:column; align-items:center; justify-content:center; background:rgba(20,18,28,.96); }
 #banner small { font-size:1.1rem; color:#ffd23f; } #banner b { font-size:2.6rem; animation:pop .35s ease-out; }
 #join { background:#2f7de1; }
+/* 背景と区別しやすいボタンの色 */
+button.sub, #rank summary { background:#6a5acd; }
+.ab button#a { background:#1f8a5b; } .ab button#b { background:#d13c42; }
+.ab button.on { border-color:#ffd23f; box-shadow:0 0 0 3px #ffd23f; }
+.ab:has(.on) button:not(.on) { opacity:.45; }
+button.link { color:#c9c4da; }
